@@ -12,10 +12,10 @@
   "escalation_rate": 0.5474,
   "injection_block_rate": 1.0,
   "injection_blocked_by_guard": 0.9643,
-  "latency_p50_ms": 11.5,
-  "latency_p95_ms": 32.8,
+  "latency_p50_ms": 11.0,
+  "latency_p95_ms": 33.4,
   "llm_used_fraction": 0.0,
-  "wall_seconds": 2.5,
+  "wall_seconds": 2.4,
   "by_category": {
     "ambiguous": {
       "n": 15,

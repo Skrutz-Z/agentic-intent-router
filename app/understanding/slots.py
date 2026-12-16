@@ -189,7 +189,7 @@ def extract_recipient(text: str) -> str | None:
 
 def extract_topic(text: str) -> str | None:
     m = re.search(
-        r"\b(?:about|regarding|re:|on the subject of|concerning)\s+(.+?)(?=[.?!;]|$|\s+(?:and|then|to)\s+(?:send|email|cc|schedule))", text, re.I
+        r"\b(?:about|regarding|re:|on the subject of|concerning)\s+(.+?)(?=[.?!;,]|$|\s+(?:and|then|to)\s+(?:send|email|cc|schedule))", text, re.I
     )
     if m:
         return m.group(1).strip(" ,.")[:120] or None
@@ -228,7 +228,9 @@ def extract_task_title(text: str) -> str | None:
     if not m:
         return None
     title = m.group(1)
-    title = re.split(r"\s+(?:by|on|at|before|due|tomorrow|today|tonight|next|this|in \d+|every)\b|[,.;!?]", title, maxsplit=1, flags=re.I)[0]
+    title = re.split(
+        r"\s+(?:by|on|at|before|due|tomorrow|tmrw|tmr|tomorow|2morrow|today|tonight|next|this|in \d+|every)\b|[,.;!?]", title, maxsplit=1, flags=re.I
+    )[0]
     title = title.strip(" ,.")
     return title or None
 

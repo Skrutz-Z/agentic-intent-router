@@ -39,3 +39,12 @@ Decisions made without asking, so the build could keep going. Each one can be ch
 ## Evaluation
 - The non-adversarial targets (≥ 90 % accuracy, ≤ 15 % follow-up rate) are measured now in **offline/embedding-only mode** with the real MiniLM model. The live LLM eval is the final step, listed under "Remaining after Ollama install".
 - The eval dataset was written separately from the registry examples. Some overlap in phrasing is unavoidable, which is why the live and offline numbers are reported separately.
+
+## Decisions made during the build
+- **Keyword cues**: each intent has a YAML `keywords:` list. A hit (exact, or within one typo for words of 5+ letters) adds a capped bonus to the embedding score. This took offline accuracy from 83.2% to 93.4%. It is lexical and transparent, and new intents still need only YAML.
+- **Lockfiles**: each lock is one single pip-compile resolution, so versions can't conflict: `requirements.lock` (core, used by Docker), `requirements-ci.lock` (core + dev, used by CI, resolution checked for Linux with `--require-hashes`), `requirements-all.lock` (core + ML + dev, the Windows dev machine). The Windows-generated full lock is not guaranteed on Linux (torch pulls platform-specific CUDA wheels there).
+- **CI and Docker not executed**: the GitHub Actions workflow and the Dockerfile/compose are written but were not run. There is no GitHub remote, and building the images would pull container images, which the brief didn't ask for. The CI lock was checked for Linux with a pip dry-run.
+- **Ruff unsafe fixes**: one auto-fix replaced `​`-style escapes with literal invisible characters. These were reverted to escapes. Literal invisible characters in source are a "trojan source" risk.
+- **Bandit B608**: three dynamic-SQL lines build identifiers from hard-coded lists only. They are documented as justified exceptions (`security/README.md`).
+- **Statuses**: suspected injection maps to `needs_approval` (held, nothing executed), never a separate "blocked" status, so the UI keeps exactly three statuses.
+- **Live eval**: not run (Ollama not yet installed). Offline results are reported. See `eval/REPORT.md` → "Remaining after Ollama install".

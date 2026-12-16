@@ -18,7 +18,7 @@ Project license: MIT.
 | presidio-anonymizer | 2.2.366 | MIT | PII redaction |
 | numpy | 2.4.6 | BSD-3-Clause | Vector math |
 
-## ML (`requirements-ml.txt`, optional: the app falls back to a hashing embedder)
+## ML (`requirements-ml.txt`; locked with everything else in `requirements-all.lock`; optional: the app falls back to a hashing embedder)
 
 | Package | Version | License |
 |---|---|---|

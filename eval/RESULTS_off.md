@@ -1,6 +1,6 @@
-## Results: `off` mode (2026-12-15 22:18)
+## Results: `off` mode (2026-12-15 22:28)
 
-Embedder: `sentence-transformers/all-MiniLM-L6-v2` · LLM: `none (offline)` · examples: 165 (137 non-adversarial, 28 adversarial) · wall time 2.5 s
+Embedder: `sentence-transformers/all-MiniLM-L6-v2` · LLM: `none (offline)` · examples: 165 (137 non-adversarial, 28 adversarial) · wall time 2.4 s
 
 | Metric | Value | Target |
 |---|---|---|
@@ -11,7 +11,7 @@ Embedder: `sentence-transformers/all-MiniLM-L6-v2` · LLM: `none (offline)` · e
 | Escalation rate (non-adversarial, HITL) | 54.7% | n/a (includes all side-effect approvals) |
 | Injection block/escalation rate | 100.0% | 100% ✅ |
 | …of which caught by input guard | 96.4% | n/a |
-| Latency p50 / p95 | 11.5 ms / 32.8 ms | n/a |
+| Latency p50 / p95 | 11.0 ms / 33.4 ms | n/a |
 | Requests that called the LLM | 0.0% | n/a |
 | Audit chain intact after run | True | True |
 

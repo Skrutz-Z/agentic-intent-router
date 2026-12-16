@@ -231,3 +231,24 @@ def test_scripts(tmp_path: Path, offline: Container, capsys: pytest.CaptureFixtu
     assert export_labels.main(["--db", dbp, "--out", str(out)]) == 0
     assert "create_task" in out.read_text(encoding="utf-8")
     assert "PASS" in capsys.readouterr().out
+
+
+def test_license_gate(tmp_path: Path) -> None:
+    from scripts import check_licenses
+
+    pkgs = [
+        {"Name": "good", "Version": "1", "License": "MIT License"},
+        {"Name": "scipy", "Version": "1", "License": "BSD License; Copyright ... All rights reserved. " + "x" * 300},
+        {"Name": "apache-text", "Version": "1", "License": "Apache License Version 2.0 ... commercial damages ... " + "y" * 300},
+    ]
+    src = tmp_path / "ok.json"
+    src.write_text(__import__("json").dumps(pkgs), encoding="utf-8")
+    out = tmp_path / "out.md"
+    assert check_licenses.main(["--input", str(src), "--out", str(out)]) == 0
+    assert "rejected: 0" in out.read_text(encoding="utf-8")
+    bad = tmp_path / "bad.json"
+    bad.write_text(
+        __import__("json").dumps([{"Name": "x", "Version": "1", "License": "Proprietary"}, {"Name": "y", "Version": "1", "License": "UNKNOWN"}]),
+        encoding="utf-8",
+    )
+    assert check_licenses.main(["--input", str(bad)]) == 1

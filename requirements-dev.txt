@@ -1,4 +1,4 @@
-# Dev / CI tooling (exact pins). Lock: requirements-dev.lock
+# Dev / CI tooling (exact pins). CI lock (core+dev): requirements-ci.lock; full: requirements-all.lock
 pytest==9.2.0
 pytest-cov==7.1.0
 ruff==0.17.7

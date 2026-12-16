@@ -164,6 +164,8 @@ def test_slot_extractors() -> None:
     assert extract_recipient("send to <EMAIL_ADDRESS>") == "<EMAIL_ADDRESS>"
     assert extract_recipient("translate this to spanish") is None
     assert extract_topic("write to finance about the Q3 invoice.") == "the Q3 invoice"
+    assert extract_topic("email ann about the invoice, she can call me") == "the invoice"
+    assert extract_task_title("remind me 2 renew the licence tmrw") == "renew the licence"
     assert extract_tone("a formal note") == "formal" and extract_tone("hi") is None
     assert extract_task_title("remind me to call the supplier tomorrow") == "call the supplier"
     assert extract_task_title("please add 'order badges' to my tasks") == "order badges"

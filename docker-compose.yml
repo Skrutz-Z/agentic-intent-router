@@ -1,0 +1,35 @@
+# Optional: app + Ollama. Usage:
+#   python scripts/init_env.py          # creates .env with random API keys
+#   docker compose up -d --build
+#   docker compose exec ollama ollama pull qwen2.5:7b-instruct
+# Ports bind to localhost only.
+services:
+  ollama:
+    image: ollama/ollama:latest   # pin a version tag/digest for production
+    restart: unless-stopped
+    volumes:
+      - ollama-models:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+
+  app:
+    build:
+      context: .
+      args:
+        WITH_ML: "1"
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+    depends_on:
+      - ollama
+    volumes:
+      - app-data:/app/data
+      - app-cache:/app/.cache
+    ports:
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  ollama-models:
+  app-data:
+  app-cache:
