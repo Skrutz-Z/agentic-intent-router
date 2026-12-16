@@ -139,5 +139,14 @@ docker compose exec ollama ollama pull qwen2.5:7b-instruct
 ```
 Both containers bind to 127.0.0.1. The Dockerfile has not been built on this machine (see the final report).
 
+## Remaining after Ollama install
+The live eval against the real model is the last step. It needs Ollama, installed with the official OllamaSetup.exe from https://ollama.com/download.
+```powershell
+ollama pull qwen2.5:7b-instruct
+# optional: raise llm.timeout_s to 60 in config.yaml so the eval measures the model, not the timeout
+.\.venv\Scripts\python eval\run_eval.py --llm ollama -v --json eval\results_live.json
+```
+If it's too slow on CPU, set `OLLAMA_MODEL=qwen2.5:1.5b-instruct` (Apache-2.0) or `phi4-mini` (MIT) in `.env`, run `ollama pull <model>`, and re-run. Then copy the results into `eval/REPORT.md`.
+
 ## Docs
 [PLAN.md](PLAN.md) · [ASSUMPTIONS.md](ASSUMPTIONS.md) · [COMPLIANCE.md](COMPLIANCE.md) (data flow, PII, HITL, model card) · [LICENSES.md](LICENSES.md) · [eval/REPORT.md](eval/REPORT.md) · [security/README.md](security/README.md)
