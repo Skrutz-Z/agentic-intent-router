@@ -47,7 +47,7 @@ class LLMClassification(BaseModel):
 class IntentPrediction(BaseModel):
     name: str
     confidence: float
-    source: Literal["semantic", "llm", "combined", "fallback"]
+    source: Literal["semantic", "llm", "combined", "fallback", "context"]
     clause: str = ""
 
 

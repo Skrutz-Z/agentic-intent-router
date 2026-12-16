@@ -128,8 +128,44 @@ class PoliciesCfg(BaseModel):
     placeholder_marker: str = "PLACEHOLDER – pending company policy"
 
 
+class BrandingCfg(BaseModel):
+    """The product name and copy live here (one place). Override the name with APP_NAME."""
+
+    name: str = "Signalbox"
+    tagline: str = "Say it once. It routes the rest."
+    description: str = "A bring-your-own-key AI assistant that works out what you mean before it answers."
+
+
+class ProvidersCfg(BaseModel):
+    enabled: list[str] = Field(default_factory=lambda: ["openai", "anthropic", "gemini", "mistral", "groq", "openrouter", "custom", "ollama", "mock"])
+    timeout_s: float = Field(60, gt=0)
+    router_timeout_s: float = Field(20, gt=0)
+    allow_private_endpoints: bool = False  # env ALLOW_PRIVATE_ENDPOINTS=1
+    enable_mock_provider: bool = False  # env ENABLE_MOCK_PROVIDER=1 (demos, tests, screenshots)
+    curated_models: dict[str, list[str]] = Field(default_factory=dict)
+
+
+class ChatCfg(BaseModel):
+    max_tokens_default: int = Field(1024, ge=16)
+    max_tokens_cap: int = Field(4096, ge=16)  # hard server-side cap, whatever the client asks for
+    router_max_tokens: int = Field(300, ge=64)
+    history_turns: int = Field(12, ge=1)  # previous messages sent to the provider
+    history_chars: int = Field(16000, ge=1000)
+    require_https_for_keys: bool = True  # provider keys only over HTTPS (loopback exempt for local dev)
+    trust_proxy_headers: bool = False  # env TRUST_PROXY_HEADERS=1 behind a TLS-terminating proxy
+
+
+class PriceCfg(BaseModel):
+    input: float = Field(..., ge=0)  # USD per 1M input tokens
+    output: float = Field(..., ge=0)  # USD per 1M output tokens
+
+
 class Config(BaseModel):
     app: AppCfg = AppCfg()
+    branding: BrandingCfg = BrandingCfg()
+    providers: ProvidersCfg = ProvidersCfg()
+    chat: ChatCfg = ChatCfg()
+    pricing: dict[str, PriceCfg] = Field(default_factory=dict)
     limits: LimitsCfg = LimitsCfg()
     guard: GuardCfg = GuardCfg()
     pii: PIICfg = PIICfg()
@@ -181,6 +217,17 @@ def load_settings(config_path: str | Path | None = None, env_file: str | Path | 
         return os.environ.get(name) or file_env.get(name)
 
     configure_cache_env({k: env(k) for k in _CACHE_ENV_DEFAULTS})
+    truthy = {"1", "true", "yes", "on"}
+    if env("APP_NAME"):
+        config.branding.name = str(env("APP_NAME"))[:40]
+    if env("ALLOW_PRIVATE_ENDPOINTS") is not None:
+        config.providers.allow_private_endpoints = str(env("ALLOW_PRIVATE_ENDPOINTS")).lower() in truthy
+    if env("ENABLE_MOCK_PROVIDER") is not None:
+        config.providers.enable_mock_provider = str(env("ENABLE_MOCK_PROVIDER")).lower() in truthy
+    if env("TRUST_PROXY_HEADERS") is not None:
+        config.chat.trust_proxy_headers = str(env("TRUST_PROXY_HEADERS")).lower() in truthy
+    if env("MAX_TOKENS_CAP"):
+        config.chat.max_tokens_cap = max(16, int(str(env("MAX_TOKENS_CAP"))))
     return Settings(
         config=config,
         user_keys=_parse_keys(env("USER_API_KEYS")),

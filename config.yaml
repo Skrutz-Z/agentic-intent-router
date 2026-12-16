@@ -80,3 +80,33 @@ policies:
     data_retention: data_retention.md
     acceptable_use: acceptable_use.md
   placeholder_marker: "PLACEHOLDER – pending company policy"
+
+# ---------------------------------------------------------------- v2: BYOK chat
+branding:
+  name: Signalbox                 # the product name, in one place (env APP_NAME overrides)
+  tagline: "Say it once. It routes the rest."
+  description: "A bring-your-own-key AI assistant that works out what you mean before it answers."
+
+providers:
+  enabled: [openai, anthropic, gemini, mistral, groq, openrouter, custom, ollama, mock]
+  timeout_s: 60                   # per provider call (streaming answers)
+  router_timeout_s: 20            # intent classification with the router model
+  allow_private_endpoints: false  # custom base URLs on private/loopback networks (env ALLOW_PRIVATE_ENDPOINTS=1)
+  enable_mock_provider: false     # offline demo provider (env ENABLE_MOCK_PROVIDER=1)
+  curated_models: {}              # shown when a provider can't list models, e.g. {custom: [my-model]}
+
+chat:
+  max_tokens_default: 1024
+  max_tokens_cap: 4096            # hard server-side cap on output tokens (env MAX_TOKENS_CAP)
+  router_max_tokens: 300
+  history_turns: 12               # previous messages sent as context
+  history_chars: 16000
+  require_https_for_keys: true    # provider keys only over HTTPS; loopback is exempt for local dev
+  trust_proxy_headers: false      # honour X-Forwarded-Proto behind a TLS proxy (env TRUST_PROXY_HEADERS=1)
+
+# Approximate USD prices per 1M tokens, used for the per-session cost estimate.
+# OpenRouter publishes live prices through its model list, so those need no entry here.
+# Add entries for direct providers from their current pricing pages, e.g.:
+#   some-model-id: {input: 0.15, output: 0.60}
+pricing: {}
+

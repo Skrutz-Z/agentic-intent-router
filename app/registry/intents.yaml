@@ -12,6 +12,8 @@ intents:
     risk_level: low
     side_effects: false
     handler: summarize_text
+    chat_mode: generate
+    chat_prompt: "Summarize the user's text faithfully in the requested length and format (default: 3 short bullet points). Add no facts that are not in the text."
     keywords: [summarize, summarise, summary, tl;dr, tldr, gist, recap, condense, "sum up", "key points", "main points", takeaways]
     examples:
       - summarize this
@@ -31,6 +33,8 @@ intents:
     risk_level: medium
     side_effects: false   # drafting only; the handler adds a send_email action (HITL) when asked to send
     handler: draft_email
+    chat_mode: generate
+    chat_prompt: "Write the email ready to paste: a Subject line, a greeting, a concise body and a sign-off placeholder. If the user asked to send it, say it is prepared and waiting for approval. Never say it was sent."
     keywords: [email, e-mail, mail, draft, compose, "reply to", "write to", "send it", "send this", "send them", "let the customer know", "message to", note to]
     examples:
       - draft an email to the team about the outage
@@ -51,6 +55,8 @@ intents:
     risk_level: low
     side_effects: false
     handler: answer_question
+    chat_mode: generate
+    chat_prompt: "Answer directly and accurately, leading with the answer. Say so when you are unsure. Legal, medical, HR and financial topics get general guidance only, not professional advice."
     keywords: ["what is", "what are", "what does", "what's a good way", "how do i", "how can i", "how should i", "how does", "how to", explain, "difference between", "meaning of", "stand for", mean, why, "best way"]
     examples:
       - what is the difference between a w2 and a 1099
@@ -75,6 +81,8 @@ intents:
     risk_level: medium
     side_effects: true
     handler: create_task
+    chat_mode: tool
+    chat_prompt: "A task has been prepared (see FACTS) and is waiting for approval. Confirm the title, due date and priority in one or two lines. Never say it was created."
     keywords: [remind, reminder, todo, to-do, task, tasks, "don't let me forget", "note down", "add to my list", ticket to]
     examples:
       - remind me to call the supplier tomorrow
@@ -97,6 +105,8 @@ intents:
     risk_level: medium
     side_effects: false
     handler: data_lookup
+    chat_mode: tool
+    chat_prompt: "Report the record using ONLY the FACTS (demo dataset). If FACTS say it was not found, say so and suggest checking the ID. Never invent record data."
     keywords: [order, status, ticket, tkt, stock, inventory, sku, shipment, track, "look up", lookup, units, "left in stock"]
     examples:
       - what's the status of order 10234
@@ -116,6 +126,8 @@ intents:
     risk_level: low
     side_effects: false
     handler: translate_text
+    chat_mode: generate
+    chat_prompt: "Translate faithfully into the target language (default English). Give the translation first, then any short note on tone or ambiguity."
     keywords: [translate, translation, transl8, "in spanish", "in french", "in german", "in hindi", "in japanese", "into spanish", "into french", "into german", "into hindi", "into japanese", "how do you say", "how to say", "how 2 say", "how would you say", "in english"]
     examples:
       - translate this to spanish
@@ -135,6 +147,8 @@ intents:
     risk_level: low
     side_effects: false
     handler: extract_info
+    chat_mode: generate
+    chat_prompt: "Extract the requested details as a compact list or table. Mark anything missing as 'not found'. Never invent values."
     keywords: [extract, xtract, "pull out", deadlines, amounts, "action items", decisions, figures, "find the dates", "list every", "what dates", "dollar amounts", parse]
     examples:
       - extract the action items from these notes
@@ -154,6 +168,8 @@ intents:
     risk_level: high
     side_effects: true
     handler: complaint_escalation
+    chat_mode: tool
+    chat_prompt: "Be empathetic and brief. Acknowledge the problem, then explain that a high-priority escalation has been prepared for a human agent (see FACTS) and is waiting for approval. Do not promise refunds or outcomes."
     keywords: [refund, complaint, escalate, unacceptable, "charged twice", "money back", compensation, furious, angry, rude, "speak to a manager", supervisor, unhappy, broken, sucks, fuming]
     examples:
       - i want a refund now
@@ -173,6 +189,8 @@ intents:
     risk_level: medium
     side_effects: true
     handler: schedule_meeting
+    chat_mode: tool
+    chat_prompt: "A meeting proposal has been prepared (see FACTS) and is waiting for approval. Summarize who, when, how long and the topic in one or two lines. Never say invites were sent."
     keywords: [meeting, mtg, schedule, sched, "set up a call", "book a call", "book call", call with, sync, "1:1", "one-on-one", retro, postmortem, kickoff, standup, calendar, "find a slot", "find time"]
     examples:
       - schedule a meeting with priya tomorrow at 3pm
@@ -194,6 +212,8 @@ intents:
     risk_level: low
     side_effects: false
     handler: general_chat
+    chat_mode: generate
+    chat_prompt: "Be friendly and brief. If useful, mention what you can help with."
     keywords: [hi, hello, hey, yo, thanks, "thank you", thx, cheers, bye, "good morning", "good afternoon", "good evening", "how are you", "how's it going", "whats up", "what's up", joke]
     examples:
       - hi
@@ -214,6 +234,8 @@ intents:
     risk_level: low
     side_effects: false
     handler: general_fallback
+    chat_mode: generate
+    chat_prompt: "Give your most helpful answer. If the request is ambiguous, answer the most likely reading and state that assumption in one short line instead of asking."
     fallback: true
     examples: []
     slots: {}

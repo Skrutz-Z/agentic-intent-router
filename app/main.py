@@ -13,11 +13,13 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
+from app.chat.api import KEY_HEADER, register_chat_routes
 from app.config import load_settings
 from app.container import Container, build_container
 from app.guard.input_guard import InputRejected
 from app.hitl import ReviewError
 from app.models import ReviewDecision, ReviewFeedback, RouteRequest, RouteResponse
+from app.providers.secrets import install_log_scrubber
 from app.security import BodySizeLimitMiddleware, Principal, RateLimiter, SecurityHeadersMiddleware, authenticate, client_key
 
 log = logging.getLogger("intent_router")
@@ -26,6 +28,7 @@ ALLOWED_ORIGINS = ["http://localhost:8000", "http://127.0.0.1:8000"]
 
 
 def create_app(container: Container | None = None, start_health_thread: bool = True) -> FastAPI:
+    install_log_scrubber()
     holder: dict[str, Container] = {}
     limiter = RateLimiter()
 
@@ -69,7 +72,9 @@ def create_app(container: Container | None = None, start_health_thread: bool = T
         return p
 
     # Middleware order: outermost added last.
-    app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["X-API-Key", "Content-Type"])
+    app.add_middleware(
+        CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["X-API-Key", KEY_HEADER, "Content-Type"]
+    )
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=(container.settings if container else load_settings()).config.limits.max_body_bytes)
     app.add_middleware(SecurityHeadersMiddleware)
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -160,6 +165,13 @@ def create_app(container: Container | None = None, start_health_thread: bool = T
     @app.get("/api/policies", tags=["compliance"])
     def policies(_: Annotated[Principal, Depends(reviewer)]) -> list[dict[str, Any]]:
         return [{"key": d.key, "title": d.title, "placeholder": d.placeholder, "loaded": d.loaded} for d in get_c().policies.docs]
+
+    register_chat_routes(app, get_c, user)
+
+    @app.exception_handler(Exception)
+    async def _unhandled(_: Request, exc: Exception) -> JSONResponse:
+        log.exception("unhandled error")  # the log scrubber removes any key from the message and traceback
+        return JSONResponse({"detail": "Internal server error"}, status_code=500)
 
     return app
 

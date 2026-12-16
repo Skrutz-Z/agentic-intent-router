@@ -27,6 +27,10 @@ class IntentSpec(BaseModel):
     keywords: list[str] = Field(default_factory=list)  # lexical cues (typo-tolerant), boost the embedding score
     slots: dict[str, SlotSpec] = Field(default_factory=dict)
     fallback: bool = False
+    # v2 chat: "tool" = the handler's deterministic result is passed to the chat model as FACTS;
+    # "generate" = the chat model writes the answer itself (the handler still proposes any actions).
+    chat_mode: Literal["tool", "generate"] = "generate"
+    chat_prompt: str = ""  # intent-specific instructions added to the system prompt
 
 
 class RegistryFile(BaseModel):
