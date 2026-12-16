@@ -41,7 +41,7 @@ intents:
       - shoot a quick message to the vendor about the delay
     slots:
       recipient: {required: true, default: "the recipient", description: who the email is for, suggestions: ["my manager", "the team", "a customer"]}
-      topic: {required: false, default: "the matter discussed", description: subject of the email}
+      topic: {required: false, default: null, description: subject of the email}
       tone: {required: false, default: professional, description: tone, suggestions: [professional, friendly, formal]}
 
   - name: answer_question
@@ -95,8 +95,8 @@ intents:
       - is ticket 4410 resolved yet
       - pull up the record for order 77821
     slots:
-      record_id: {required: true, default: null, description: order number, ticket id or SKU, suggestions: ["order number", "ticket id", "SKU"]}
-      record_type: {required: false, default: auto, description: order | ticket | inventory}
+      record_id: {required: true, default: null, ask_if_missing: true, description: the order number, ticket id or SKU, suggestions: ["order number", "ticket id", "SKU"]}
+      record_type: {required: false, default: null, description: order | ticket | inventory}
 
   - name: translate_text
     description: Translate text from one language to another.
