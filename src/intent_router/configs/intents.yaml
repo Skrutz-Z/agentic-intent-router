@@ -1,0 +1,295 @@
+# Intent catalogue for the demo domain: an internal workplace assistant at a
+# fictional company. Every intent lists training examples, the slots it needs,
+# and the tool that executes it. Add an intent here and retrain; no code changes.
+
+intents:
+  - name: reset_password
+    label: reset a password
+    description: Reset or unlock the password for one of the requester's own accounts.
+    tool: reset_password
+    risk: medium
+    slots:
+      - name: system
+        type: enum
+        prompt: Which account is it for (email, VPN, laptop, HR portal, GitHub, Jira or Slack)?
+        values:
+          email: [outlook, mail, inbox, mailbox]
+          VPN: [globalprotect, remote access]
+          laptop: [computer, windows login, mac login, pc, workstation]
+          HR portal: [workday, payroll portal, hr system]
+          GitHub: [github account]
+          Jira: [jira account]
+          Slack: [slack account]
+      - name: target_user
+        type: email
+        required: false
+    examples:
+      - I forgot my password
+      - reset my password please
+      - I'm locked out of my laptop
+      - can't log into outlook, password expired
+      - my vpn password isn't working anymore
+      - need a password reset for workday
+      - account locked after too many attempts
+      - unlock my account
+      - forgot my email password
+      - how do I reset my github password
+      - my jira login says invalid password
+      - password expired on my computer
+      - I can't sign in to slack, I think I forgot the password
+      - please reset the password for my manager's email
+      - locked out of the hr portal
+      - reset password for windows login
+      - pasword reset needed
+
+  - name: request_software
+    label: install software
+    description: Request installation of or a licence for a software application.
+    tool: request_software
+    risk: low
+    slots:
+      - name: software
+        type: enum
+        prompt: Which application do you need?
+        values:
+          VS Code: [vscode, visual studio code]
+          Python: [python3, anaconda]
+          Zoom: [zoom client]
+          Postman: []
+          Docker Desktop: [docker]
+          Adobe Photoshop: [photoshop]
+          Figma: [figma desktop]
+          Tableau: [tableau desktop]
+          IntelliJ IDEA: [intellij, jetbrains]
+          BitTorrent: [torrent, utorrent, qbittorrent]
+          TeamViewer: [teamviewer, anydesk]
+      - name: justification
+        type: text
+        required: false
+    examples:
+      - can you install vs code on my laptop
+      - I need photoshop for a design project
+      - please install docker
+      - requesting a tableau license
+      - I need figma installed
+      - get me python on my machine
+      - install zoom please
+      - can I get intellij
+      - need postman for api testing
+      - software request for adobe photoshop
+      - I'd like a license for tableau desktop
+      - can you put teamviewer on my pc
+      - I need a new app installed
+      - please add docker desktop to my workstation
+      - want to install utorrent
+      - need visual studio code for development
+
+  - name: book_room
+    label: book a meeting room
+    description: Reserve a meeting room for a date and time.
+    tool: book_room
+    risk: low
+    slots:
+      - name: date
+        type: date
+        prompt: Which day?
+      - name: time
+        type: time
+        prompt: What time should it start?
+      - name: duration
+        type: duration_minutes
+        required: false
+        default: 30
+      - name: attendees
+        type: count
+        required: false
+      - name: room
+        type: enum
+        required: false
+        values:
+          Everest: []
+          Kilimanjaro: []
+          Denali: []
+          Boardroom: [board room]
+    examples:
+      - book a meeting room tomorrow at 2pm
+      - I need a room for 6 people on friday
+      - reserve everest for monday at 10am
+      - can you book the boardroom
+      - find me a conference room for an hour
+      - schedule a room for our team sync
+      - book denali tomorrow 3pm for 45 minutes
+      - need a meeting space on dec 20 at 11:00
+      - reserve a room for a client call next tuesday
+      - grab a room for 4 of us at noon
+      - I want to book kilimanjaro
+      - room booking for the design review
+      - is there a free room thursday afternoon, book it
+      - book a huddle room for 30 minutes
+      - reserve the board room for the all hands
+
+  - name: report_incident
+    label: report an IT problem
+    description: Report something broken or not working so the service desk can fix it.
+    tool: report_incident
+    risk: low
+    slots:
+      - name: system
+        type: enum
+        prompt: What isn't working (for example email, VPN, Wi-Fi, printer, laptop, website or database)?
+        values:
+          email: [outlook, mail, inbox]
+          VPN: [globalprotect, remote access]
+          Wi-Fi: [wifi, wireless, internet, network]
+          printer: [printers, printing]
+          laptop: [computer, pc, screen, keyboard, workstation]
+          website: [site, web site, homepage, web app]
+          database: [db, postgres, mysql]
+          Jira: []
+          Slack: []
+      - name: severity
+        type: enum
+        required: false
+        default: medium
+        values:
+          high: [down, outage, urgent, critical, emergency, nobody can, no one can, everyone, whole team, whole office, production, sev1, p1]
+          low: [slow, minor, sometimes, intermittent, glitch, not urgent, occasionally]
+      - name: description
+        type: text
+        required: false
+    examples:
+      - the printer on floor 3 is jammed
+      - wifi keeps dropping
+      - outlook is not working
+      - vpn won't connect
+      - the website is down
+      - my laptop screen is flickering
+      - slack is super slow today
+      - the database is throwing errors
+      - internet is out in the whole office
+      - jira is broken, can't create issues
+      - my computer keeps crashing
+      - email isn't syncing on my phone
+      - the network is really slow
+      - production site returns 500 errors
+      - printer says offline
+      - something is wrong with my keyboard
+      - report an outage
+
+  - name: expense_refund
+    label: claim an expense
+    description: Submit an expense claim to be reimbursed for money spent on work.
+    tool: expense_refund
+    risk: medium
+    slots:
+      - name: amount
+        type: amount
+        prompt: How much was it (in dollars)?
+      - name: category
+        type: enum
+        prompt: What was it for (travel, meals, equipment or training)?
+        values:
+          travel: [flight, flights, hotel, taxi, uber, lyft, train, airfare, mileage, parking]
+          meals: [meal, lunch, dinner, breakfast, food, restaurant, coffee]
+          equipment: [monitor, keyboard, mouse, headset, chair, hardware, webcam]
+          training: [course, conference, certification, book, books, udemy, workshop]
+      - name: date
+        type: date
+        required: false
+    examples:
+      - I want to claim $45 for a team lunch
+      - reimburse my uber ride to the client, 32 dollars
+      - expense claim for a hotel stay
+      - how do I get refunded for a conference ticket
+      - submit an expense of $1,200 for flights
+      - I paid for a monitor myself, please reimburse
+      - claim back $15 parking
+      - expense report for dinner with a client
+      - refund my udemy course
+      - I need to file an expense
+      - get reimbursed for my train tickets
+      - I bought a headset for work for $80
+      - claim mileage for the site visit
+      - reimbursement for certification exam fees
+      - expense $230 for meals during the offsite
+
+  - name: access_request
+    label: request access to a system
+    description: Request permission to access a system, database or shared resource.
+    tool: access_request
+    risk: high
+    slots:
+      - name: system
+        type: enum
+        prompt: Which system do you need access to?
+        values:
+          production database: [prod db, prod database, production db, prod]
+          customer data warehouse: [data warehouse, dwh, customer data, snowflake]
+          billing system: [billing, stripe dashboard]
+          analytics sandbox: [sandbox, analytics]
+          admin console: [admin panel, admin portal]
+          shared drive: [shared folder, team drive, sharepoint]
+      - name: justification
+        type: text
+        prompt: What do you need it for?
+      - name: duration_days
+        type: duration_days
+        required: false
+        default: 30
+    examples:
+      - I need access to the production database
+      - give me read access to the data warehouse
+      - can I get permissions for the billing system
+      - request access to the analytics sandbox
+      - need admin console access
+      - please grant me access to the team shared drive
+      - I need to query customer data
+      - access request for snowflake
+      - add me to the sharepoint site
+      - I don't have permission to open the shared folder
+      - requesting prod db access for debugging
+      - grant me access to billing for 2 weeks
+      - I need permissions on the dwh for a report
+      - can you give me access to analytics
+      - need temporary access to production
+
+  - name: ticket_status
+    label: check a ticket's status
+    description: Check the status of an existing support ticket or request.
+    tool: ticket_status
+    risk: low
+    slots:
+      - name: ticket_id
+        type: ticket_id
+        prompt: What's the ticket number (for example INC-1234)?
+    examples:
+      - what's the status of INC-1234
+      - any update on my ticket
+      - is ticket 5521 resolved yet
+      - check on my request SW-1002
+      - where is my laptop repair ticket at
+      - status of my incident
+      - has anyone picked up INC-2201
+      - update on case 7781
+      - I opened a ticket yesterday, any news
+      - follow up on my service request
+      - is my access request approved yet
+      - what happened to ticket 4410
+
+out_of_scope:
+  - what's the weather like today
+  - tell me a joke
+  - who won the game last night
+  - what's the capital of france
+  - write me a poem
+  - order pizza for the team
+  - what is the meaning of life
+  - translate this into spanish
+  - how tall is mount everest
+  - recommend a good movie
+  - what's 17 times 23
+  - book me a flight to london
+  - hi
+  - thanks
+  - what can you do
+  - play some music
