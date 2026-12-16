@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intent Router</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <h1>Intent Router</h1>
+    <nav><a href="/review">Review dashboard</a><a href="/docs">API docs</a></nav>
+  </header>
+  <main>
+    <div id="llm-banner" class="banner offline hidden" role="status">
+      <strong>LLM offline.</strong> <span id="llm-detail"></span> Requests are routed with the embedding matcher only, and low-confidence ones go to human review.
+    </div>
+    <div id="policy-banner" class="banner policy hidden"></div>
+
+    <section class="panel">
+      <label for="api-key">API key (user or reviewer, from .env)</label>
+      <input id="api-key" type="password" autocomplete="off" placeholder="Paste your API key">
+      <form id="ask-form" class="row" autocomplete="off">
+        <label for="text" class="hidden">Your request</label>
+        <textarea id="text" placeholder="Type anything. For example: summarize this and email it to Raj: ..." maxlength="8000" required></textarea>
+        <div class="row spread full">
+          <span class="small" id="conv-label"></span>
+          <span>
+            <button type="button" id="new-conv">New conversation</button>
+            <button type="submit" class="primary" id="send">Send</button>
+          </span>
+        </div>
+      </form>
+    </section>
+
+    <section id="history"></section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
