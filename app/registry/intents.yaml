@@ -1,0 +1,198 @@
+# Intent registry. Add an intent by adding an entry here; no code changes required
+# (set handler: generic_llm or general_fallback if you don't write a dedicated handler).
+#
+# Fields:
+#   name, description, examples (used for embedding match), risk_level (low|medium|high),
+#   side_effects (true -> HITL approval), handler (module in app/handlers),
+#   slots: {slot_name: {required, default, ask_if_missing, description, suggestions}}
+
+intents:
+  - name: summarize_text
+    description: Condense or summarize a piece of text, document, thread or notes into key points.
+    risk_level: low
+    side_effects: false
+    handler: summarize_text
+    examples:
+      - summarize this
+      - give me a tl;dr of the following
+      - can you condense these notes into bullet points
+      - what are the key takeaways from this document
+      - boil this thread down to the main points
+      - short summary of the meeting transcript below
+      - recap this article for me
+      - sum up this report in a few lines
+    slots:
+      text: {required: true, ask_if_missing: true, description: the text to summarize, suggestions: ["Paste the text", "Upload notes as text"]}
+      length: {required: false, default: "3 bullet points", description: summary length, suggestions: ["1 sentence", "3 bullet points", "1 paragraph"]}
+
+  - name: draft_email
+    description: Write, draft, compose or send an email or message to someone.
+    risk_level: medium
+    side_effects: false   # drafting only; the handler adds a send_email action (HITL) when asked to send
+    handler: draft_email
+    examples:
+      - draft an email to the team about the outage
+      - write a mail to my manager asking for friday off
+      - compose a follow-up email to the client
+      - send an email to finance about the invoice
+      - email it to raj
+      - help me reply to this customer politely
+      - write a thank you note to the interview panel
+      - shoot a quick message to the vendor about the delay
+    slots:
+      recipient: {required: true, default: "the recipient", description: who the email is for, suggestions: ["my manager", "the team", "a customer"]}
+      topic: {required: false, default: "the matter discussed", description: subject of the email}
+      tone: {required: false, default: professional, description: tone, suggestions: [professional, friendly, formal]}
+
+  - name: answer_question
+    description: Answer a factual, how-to or explanatory workplace question.
+    risk_level: low
+    side_effects: false
+    handler: answer_question
+    examples:
+      - what is the difference between a w2 and a 1099
+      - how do i export a report to csv in excel
+      - explain what an api rate limit is
+      - why does my vpn keep disconnecting
+      - what does kpi stand for
+      - how should i structure a project kickoff
+      - what is our standard notice period usually like
+      - how does two factor authentication work
+    slots:
+      question: {required: true, ask_if_missing: true, description: the question}
+
+  - name: create_task
+    description: Create a to-do item, task or reminder for later.
+    risk_level: medium
+    side_effects: true
+    handler: create_task
+    examples:
+      - remind me to call the supplier tomorrow
+      - add a task to review the q3 budget
+      - create a todo to renew the software license
+      - set a reminder for friday at 10am to submit expenses
+      - put "update the onboarding doc" on my task list
+      - don't let me forget to send the contract on monday
+      - make a ticket to fix the login page
+      - note down a follow up with legal next week
+    slots:
+      title: {required: true, ask_if_missing: true, description: what the task is}
+      due: {required: false, default: "tomorrow 09:00", description: due date/time, suggestions: ["today 17:00", "tomorrow 09:00", "next Monday"]}
+      priority: {required: false, default: normal, description: priority, suggestions: [low, normal, high]}
+
+  - name: data_lookup
+    description: Look up internal records such as order status, ticket status, inventory or stock levels.
+    risk_level: medium
+    side_effects: false
+    handler: data_lookup
+    examples:
+      - what's the status of order 10234
+      - check ticket TCK-881
+      - how many units of the blue widget do we have in stock
+      - look up order #55012
+      - where is my shipment
+      - inventory level for sku WID-200
+      - is ticket 4410 resolved yet
+      - pull up the record for order 77821
+    slots:
+      record_id: {required: true, default: null, description: order number, ticket id or SKU, suggestions: ["order number", "ticket id", "SKU"]}
+      record_type: {required: false, default: auto, description: order | ticket | inventory}
+
+  - name: translate_text
+    description: Translate text from one language to another.
+    risk_level: low
+    side_effects: false
+    handler: translate_text
+    examples:
+      - translate this to spanish
+      - how do you say good morning in french
+      - put this paragraph into german
+      - can you translate the following into japanese
+      - what does "gracias por todo" mean in english
+      - convert this message to hindi
+      - translate to portuguese please
+      - render this email in italian
+    slots:
+      text: {required: true, ask_if_missing: true, description: the text to translate}
+      target_language: {required: true, default: English, description: target language, suggestions: [Spanish, French, German, Hindi]}
+
+  - name: extract_info
+    description: Extract structured information like names, dates, amounts, action items or contacts from text.
+    risk_level: low
+    side_effects: false
+    handler: extract_info
+    examples:
+      - extract the action items from these notes
+      - pull out all the dates and amounts from this invoice
+      - list the deadlines mentioned in the text below
+      - get me the key figures from this paragraph
+      - find all the dollar amounts in this
+      - what dates are mentioned here
+      - extract the contact details from this signature
+      - parse the decisions out of this transcript
+    slots:
+      text: {required: true, ask_if_missing: true, description: the text to extract from}
+      fields: {required: false, default: "dates, amounts, action items, emails, phone numbers", description: what to extract}
+
+  - name: complaint_escalation
+    description: A complaint, refund demand, angry customer issue, or request to escalate to a manager.
+    risk_level: high
+    side_effects: true
+    handler: complaint_escalation
+    examples:
+      - i want a refund now
+      - this is unacceptable, i want to speak to a manager
+      - your product broke after two days and nobody is helping
+      - escalate this issue, the customer is furious
+      - i was charged twice and i'm really upset
+      - file a formal complaint about the delivery
+      - the service has been terrible, fix it or i cancel
+      - refund??
+    slots:
+      issue: {required: true, default: "the reported issue", description: what went wrong}
+      order_ref: {required: false, default: null, description: related order or ticket}
+
+  - name: schedule_meeting
+    description: Schedule, book, set up or reschedule a meeting or call with people.
+    risk_level: medium
+    side_effects: true
+    handler: schedule_meeting
+    examples:
+      - schedule a meeting with priya tomorrow at 3pm
+      - book a 30 minute call with the design team
+      - set up a sync with marketing next tuesday
+      - can you find time for a 1:1 with my manager this week
+      - move my 2pm meeting to thursday
+      - arrange a kickoff with the client on monday morning
+      - put a meeting on the calendar with sales
+      - organize a quick standup for tomorrow
+    slots:
+      attendees: {required: true, default: null, description: who should attend, suggestions: ["my team", "my manager", "the client"]}
+      when: {required: false, default: "next business day 10:00", description: date and time}
+      duration: {required: false, default: "30 minutes", description: length, suggestions: ["15 minutes", "30 minutes", "1 hour"]}
+      topic: {required: false, default: "sync", description: meeting topic}
+
+  - name: general_chat
+    description: Greetings, small talk, thanks, or chit-chat with no work request.
+    risk_level: low
+    side_effects: false
+    handler: general_chat
+    examples:
+      - hi
+      - hello there
+      - thanks!
+      - good morning
+      - how are you doing today
+      - tell me a joke
+      - you're awesome
+      - bye for now
+    slots: {}
+
+  - name: general_fallback
+    description: Anything else. Gives a best-effort answer so there is never a dead end.
+    risk_level: low
+    side_effects: false
+    handler: general_fallback
+    fallback: true
+    examples: []
+    slots: {}

@@ -1,0 +1,19 @@
+{
+  "_note": "Fictional demo data for the mock data_lookup handler. Not real customers.",
+  "orders": {
+    "10234": {"status": "shipped", "carrier": "DemoPost", "eta": "2 business days", "items": 3},
+    "55012": {"status": "processing", "eta": "ships within 24h", "items": 1},
+    "77821": {"status": "delivered", "delivered_on": "last Tuesday", "items": 2},
+    "40001": {"status": "cancelled", "reason": "customer request", "items": 1}
+  },
+  "tickets": {
+    "TCK-881": {"status": "open", "priority": "high", "owner": "support-tier2", "summary": "Login failures on SSO"},
+    "TCK-4410": {"status": "resolved", "priority": "normal", "owner": "it-helpdesk", "summary": "Printer driver"},
+    "TCK-1200": {"status": "in progress", "priority": "low", "owner": "facilities", "summary": "Desk move"}
+  },
+  "inventory": {
+    "WID-200": {"name": "Blue widget", "on_hand": 412, "warehouse": "North"},
+    "WID-201": {"name": "Red widget", "on_hand": 0, "warehouse": "North", "restock": "next week"},
+    "GAD-10": {"name": "Gadget mini", "on_hand": 57, "warehouse": "South"}
+  }
+}

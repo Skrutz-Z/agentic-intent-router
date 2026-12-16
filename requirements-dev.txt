@@ -1,0 +1,9 @@
+# Dev / CI tooling (exact pins). Lock: requirements-dev.lock
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.7
+pip-tools==7.7.0
+pip-audit==2.10.1
+bandit==1.9.4
+detect-secrets==1.5.0
+pip-licenses==6.0.2

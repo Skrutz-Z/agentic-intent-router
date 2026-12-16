@@ -1,0 +1,78 @@
+# Intent Router configuration. All thresholds are tunable here (no code changes).
+app:
+  name: Intent Router
+  db_path: data/intent_router.db
+  registry_path: app/registry/intents.yaml
+  demo_data_path: data/demo_records.json
+  timezone: local
+
+limits:
+  max_input_chars: 8000        # text field limit after normalization
+  max_body_bytes: 32768        # HTTP request body limit
+  rate_limit_per_minute: 30    # per API key
+  reviewer_rate_limit_per_minute: 120
+
+guard:
+  injection_threshold: 0.5     # heuristic score at/above which input is treated as injection
+  llm_guard:
+    enabled: false             # optional heavy scanner (pip install -r requirements-optional.txt)
+    threshold: 0.9
+
+pii:
+  enabled: true
+  spacy_model: null            # e.g. en_core_web_lg to enable PERSON/LOCATION NER once installed
+  score_threshold: 0.4
+  entities: [EMAIL_ADDRESS, PHONE_NUMBER, CREDIT_CARD, IBAN_CODE, IP_ADDRESS, US_SSN, US_BANK_NUMBER, US_PASSPORT, US_DRIVER_LICENSE, UK_NHS, CRYPTO]
+
+embeddings:
+  model: sentence-transformers/all-MiniLM-L6-v2
+  backend: auto                # auto | sentence-transformers | hashing
+  cache_dir: .cache/hf
+
+routing:
+  # Cosine similarity -> calibrated probability via logistic(k * (cos - midpoint))
+  calibration_midpoint: 0.38
+  calibration_k: 12.0
+  llm_skip_confidence: 0.80    # embedding confidence at/above which the LLM is skipped
+  llm_skip_margin: 0.06        # ...and top1-top2 calibrated margin
+  route_threshold: 0.55        # accept intent at/above this
+  clarify_threshold: 0.55      # ask (one combined question) only below this AND a required slot is missing
+  escalation_threshold: 0.30   # below this -> general_fallback answer + HITL
+  multi_intent_min_confidence: 0.55
+  semantic_weight: 0.45        # weight of embedding signal when LLM also answered
+  llm_weight: 0.55
+  agreement_bonus: 0.10
+
+llm:
+  provider: ollama
+  base_url_env: OLLAMA_BASE_URL
+  model_env: OLLAMA_MODEL
+  default_base_url: http://127.0.0.1:11434
+  default_model: qwen2.5:7b-instruct
+  timeout_s: 25                # hard timeout; on expiry fall back to embeddings (+HITL if unsure)
+  classify_max_tokens: 200     # num_predict cap for classification
+  generate_max_tokens: 320     # num_predict cap for handler generation
+  temperature: 0.0
+  health_check_interval_s: 30
+
+hitl:
+  enabled: true
+  escalate_on_high_risk: true
+  escalate_on_side_effects: true
+  escalate_on_injection: true
+  escalate_on_low_confidence: true
+
+retention:
+  days: 30                     # purge requests/reviews/audit rows older than this
+
+policies:
+  # Config hook: list policy documents. Replace a placeholder file (or point a key at a
+  # new path) to activate a real policy. Optional YAML front matter may define rules:
+  #   blocked_terms: [..]   -> output guard withholds responses containing these
+  #   escalate_terms: [..]  -> input containing these goes to HITL
+  dir: policies
+  files:
+    company_ai_policy: company_ai_policy.md
+    data_retention: data_retention.md
+    acceptable_use: acceptable_use.md
+  placeholder_marker: "PLACEHOLDER – pending company policy"

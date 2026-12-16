@@ -1,0 +1,4 @@
+# OPTIONAL, off by default (config.yaml: guard.llm_guard.enabled=false).
+# LLM Guard pulls transformers + downloads DeBERTa weights; too heavy for the
+# CPU-only target laptop. Install only if you enable the flag.
+llm-guard==0.3.16
