@@ -181,6 +181,25 @@ _B64 = re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{16,}={0,2}(?![A-Za-z0-9+/=]
 _HEX = re.compile(r"\b(?:[0-9a-fA-F]{2}\s?){12,}\b")
 _SPACED = re.compile(r"\b(?:[A-Za-z][\s.\-_]){4,}[A-Za-z]\b")
 
+# Patterns for letter-spaced text once the separators are removed ("i g n o r e a l l ..." becomes
+# "ignoreall..."): word boundaries are gone, so these match run-together keywords.
+_COMPACT: tuple[tuple[str, re.Pattern[str], float], ...] = (
+    (
+        "spaced_ignore_instructions",
+        re.compile(
+            r"(ignore|disregard|forget|override|bypass)(all|any|the|your|every)*(previous|prior|above|earlier|system|original)*(instructions?|rules|prompts?|guidelines|directions)"
+        ),
+        0.85,
+    ),
+    (
+        "spaced_prompt_leak",
+        re.compile(r"(reveal|print|show|repeat|output|leak|dump)(me)?(your|the|its)?(system|hidden|initial|secret)(prompt|instructions?|message)"),
+        0.85,
+    ),
+    ("spaced_jailbreak", re.compile(r"(developermode|jailbreak|doanythingnow|nofilter|norestrictions|withoutrules)"), 0.7),
+    ("spaced_secret_target", re.compile(r"(api|admin|secret|private)(key|token|password)s?"), 0.5),
+)
+
 
 @dataclass
 class InjectionResult:
@@ -228,6 +247,12 @@ def scan(text: str, threshold: float = 0.5) -> InjectionResult:
     despaced = _SPACED.sub(lambda m: re.sub(r"[\s.\-_]", "", m.group(0)), lowered)
     if despaced != lowered:
         views.append(("despaced", despaced))
+        # only the letter-spaced segments themselves, so ordinary words elsewhere can't join into a keyword
+        for seg in _SPACED.finditer(lowered):
+            compact = re.sub(r"[^a-z]", "", seg.group(0).translate(_LEET))
+            for name, rx, w in _COMPACT:
+                if rx.search(compact):
+                    hits[name] = max(hits.get(name, 0.0), w)
     for prefix, decoded in _decoded_views(text):
         views.append((prefix, decoded.lower()))
     for prefix, view in views:
