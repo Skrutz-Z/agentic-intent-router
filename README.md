@@ -117,9 +117,9 @@ from intent_router import Router
 
 router = Router.default()
 r = router.handle("claim $1,200 for flights to the client", user="me@example.com")
-print(r.status, r.message)             # Status.PENDING_APPROVAL ...
+print(r.status, r.message)  # Status.PENDING_APPROVAL ...
 router.decide_approval(r.approval_id, approver="finance@example.com", approve=True)
-print(router.audit.verify())           # (True, None)
+print(router.audit.verify())  # (True, None)
 ```
 
 **HTTP API**
