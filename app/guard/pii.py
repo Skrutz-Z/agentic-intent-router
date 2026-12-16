@@ -41,7 +41,7 @@ class RedactionResult:
 
 
 class PIIRedactor:
-    def __init__(self, cfg: PIICfg):
+    def __init__(self, cfg: PIICfg) -> None:
         self.cfg = cfg
         self.backend = "disabled"
         self._analyzer: Any = None
@@ -72,9 +72,7 @@ class PIIRedactor:
         # Conservative extra: any SSN-shaped token (Presidio skips well-known "test" SSNs).
         from presidio_analyzer import Pattern, PatternRecognizer
 
-        registry.add_recognizer(
-            PatternRecognizer(supported_entity="US_SSN", patterns=[Pattern("ssn_shape", r"\b\d{3}-\d{2}-\d{4}\b", 0.6)])
-        )
+        registry.add_recognizer(PatternRecognizer(supported_entity="US_SSN", patterns=[Pattern("ssn_shape", r"\b\d{3}-\d{2}-\d{4}\b", 0.6)]))
         self._analyzer = AnalyzerEngine(nlp_engine=engine, registry=registry, supported_languages=["en"])
         self._anonymizer = AnonymizerEngine()
         _ = SpacyNlpEngine  # keep import referenced for type checkers
@@ -83,9 +81,7 @@ class PIIRedactor:
         if not self.cfg.enabled or not text:
             return []
         if self.backend == "presidio":
-            results = self._analyzer.analyze(
-                text=text, language="en", entities=self.cfg.entities, score_threshold=self.cfg.score_threshold
-            )
+            results = self._analyzer.analyze(text=text, language="en", entities=self.cfg.entities, score_threshold=self.cfg.score_threshold)
             spans = [(r.entity_type, r.start, r.end) for r in results]
         else:
             spans = [(name, m.start(), m.end()) for name, rx in _FALLBACK_PATTERNS for m in rx.finditer(text)]

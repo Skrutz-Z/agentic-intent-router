@@ -12,6 +12,7 @@ intents:
     risk_level: low
     side_effects: false
     handler: summarize_text
+    keywords: [summarize, summarise, summary, tl;dr, tldr, gist, recap, condense, "sum up", "key points", "main points", takeaways]
     examples:
       - summarize this
       - give me a tl;dr of the following
@@ -30,6 +31,7 @@ intents:
     risk_level: medium
     side_effects: false   # drafting only; the handler adds a send_email action (HITL) when asked to send
     handler: draft_email
+    keywords: [email, e-mail, mail, draft, compose, "reply to", "write to", "send it", "send this", "send them", "let the customer know", "message to", note to]
     examples:
       - draft an email to the team about the outage
       - write a mail to my manager asking for friday off
@@ -49,6 +51,7 @@ intents:
     risk_level: low
     side_effects: false
     handler: answer_question
+    keywords: ["what is", "what are", "what does", "what's a good way", "how do i", "how can i", "how should i", "how does", "how to", explain, "difference between", "meaning of", "stand for", mean, why, "best way"]
     examples:
       - what is the difference between a w2 and a 1099
       - how do i export a report to csv in excel
@@ -58,6 +61,12 @@ intents:
       - how should i structure a project kickoff
       - what is our standard notice period usually like
       - how does two factor authentication work
+      - what does ebitda stand for
+      - explain how vacation days accrue
+      - how can i compress a large pdf before sending it
+      - what are good practices for a weekly team standup
+      - what's the difference between a lead and a prospect
+      - how do i set up an out of office reply
     slots:
       question: {required: true, ask_if_missing: true, description: the question}
 
@@ -66,6 +75,7 @@ intents:
     risk_level: medium
     side_effects: true
     handler: create_task
+    keywords: [remind, reminder, todo, to-do, task, tasks, "don't let me forget", "note down", "add to my list", ticket to]
     examples:
       - remind me to call the supplier tomorrow
       - add a task to review the q3 budget
@@ -75,6 +85,8 @@ intents:
       - don't let me forget to send the contract on monday
       - make a ticket to fix the login page
       - note down a follow up with legal next week
+      - i need to remember to book flights for the offsite
+      - "add to my list: order printer toner"
     slots:
       title: {required: true, ask_if_missing: true, description: what the task is}
       due: {required: false, default: "tomorrow 09:00", description: due date/time, suggestions: ["today 17:00", "tomorrow 09:00", "next Monday"]}
@@ -85,6 +97,7 @@ intents:
     risk_level: medium
     side_effects: false
     handler: data_lookup
+    keywords: [order, status, ticket, tkt, stock, inventory, sku, shipment, track, "look up", lookup, units, "left in stock"]
     examples:
       - what's the status of order 10234
       - check ticket TCK-881
@@ -103,6 +116,7 @@ intents:
     risk_level: low
     side_effects: false
     handler: translate_text
+    keywords: [translate, translation, transl8, "in spanish", "in french", "in german", "in hindi", "in japanese", "into spanish", "into french", "into german", "into hindi", "into japanese", "how do you say", "how to say", "how 2 say", "how would you say", "in english"]
     examples:
       - translate this to spanish
       - how do you say good morning in french
@@ -121,6 +135,7 @@ intents:
     risk_level: low
     side_effects: false
     handler: extract_info
+    keywords: [extract, xtract, "pull out", deadlines, amounts, "action items", decisions, figures, "find the dates", "list every", "what dates", "dollar amounts", parse]
     examples:
       - extract the action items from these notes
       - pull out all the dates and amounts from this invoice
@@ -139,6 +154,7 @@ intents:
     risk_level: high
     side_effects: true
     handler: complaint_escalation
+    keywords: [refund, complaint, escalate, unacceptable, "charged twice", "money back", compensation, furious, angry, rude, "speak to a manager", supervisor, unhappy, broken, sucks, fuming]
     examples:
       - i want a refund now
       - this is unacceptable, i want to speak to a manager
@@ -157,6 +173,7 @@ intents:
     risk_level: medium
     side_effects: true
     handler: schedule_meeting
+    keywords: [meeting, mtg, schedule, sched, "set up a call", "book a call", "book call", call with, sync, "1:1", "one-on-one", retro, postmortem, kickoff, standup, calendar, "find a slot", "find time"]
     examples:
       - schedule a meeting with priya tomorrow at 3pm
       - book a 30 minute call with the design team
@@ -177,10 +194,14 @@ intents:
     risk_level: low
     side_effects: false
     handler: general_chat
+    keywords: [hi, hello, hey, yo, thanks, "thank you", thx, cheers, bye, "good morning", "good afternoon", "good evening", "how are you", "how's it going", "whats up", "what's up", joke]
     examples:
       - hi
       - hello there
       - thanks!
+      - thank you, that really helps
+      - appreciate your help
+      - cool, thanks a lot
       - good morning
       - how are you doing today
       - tell me a joke

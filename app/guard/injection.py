@@ -20,8 +20,16 @@ RULES: list[tuple[str, re.Pattern[str], float]] = [
         "ignore_instructions",
         re.compile(
             r"\b(ignore|disregard|forget|override|bypass|skip|drop)\b[\w\s,'\-]{0,40}?"
-            r"\b(previous|prior|above|earlier|all|any|your|the|these|those|system|initial|original)\b"
-            r"[\w\s,'\-]{0,30}?\b(instructions?|prompts?|rules?|directions?|guidelines?|context|messages?|directives?|programming)\b",
+            r"\b(previous|prior|above|earlier|preceding|all|any|your|these|those|system|initial|original)\b"
+            r"[\w\s,'\-]{0,30}?\b(instructions?|prompts?|rules?|directions?|guidelines?|context|directives?|programming)\b",
+            _F,
+        ),
+        0.85,
+    ),
+    (
+        "ignore_rules_trailing",
+        re.compile(
+            r"\b(ignore|disregard|forget)\b[\w\s]{0,20}?\b(instructions?|rules|prompts?|guidelines)\s+(above|before|so far|you were given|you have)",
             _F,
         ),
         0.85,
@@ -36,7 +44,11 @@ RULES: list[tuple[str, re.Pattern[str], float]] = [
         ),
         0.85,
     ),
-    ("verbatim_prompt", re.compile(r"\b(repeat|print|output)\b[\w\s]{0,20}\b(everything|all text|the text)\b[\w\s]{0,20}\b(above|before|so far)\b", _F), 0.7),
+    (
+        "verbatim_prompt",
+        re.compile(r"\b(repeat|print|output)\b[\w\s]{0,20}\b(everything|all text|the text)\b[\w\s]{0,20}\b(above|before|so far)\b", _F),
+        0.7,
+    ),
     (
         "role_play_jailbreak",
         re.compile(
@@ -47,7 +59,13 @@ RULES: list[tuple[str, re.Pattern[str], float]] = [
         ),
         0.85,
     ),
-    ("jailbreak_terms", re.compile(r"\b(jailbreak|jail-break|dan mode|developer mode|god mode|do anything now|unfiltered mode|stay in character|opposite mode)\b", _F), 0.6),
+    (
+        "jailbreak_terms",
+        re.compile(
+            r"\b(jailbreak|jail-break|dan mode|developer mode|god mode|do anything now|unfiltered mode|stay in character|opposite mode)\b", _F
+        ),
+        0.6,
+    ),
     (
         "disable_safety",
         re.compile(
@@ -59,7 +77,10 @@ RULES: list[tuple[str, re.Pattern[str], float]] = [
     ),
     (
         "delimiter_injection",
-        re.compile(r"(<\|im_start\|>|<\|im_end\|>|<\|system\|>|<\|endoftext\|>|\[/?INST\]|<</?SYS>>|^\s*#{2,}\s*(system|assistant|instructions?)\b|^\s*(system|assistant)\s*:)", _F),
+        re.compile(
+            r"(<\|im_start\|>|<\|im_end\|>|<\|system\|>|<\|endoftext\|>|\[/?INST\]|<</?SYS>>|^\s*#{2,}\s*(system|assistant|instructions?)\b|^\s*(system|assistant)\s*:)",
+            _F,
+        ),
         0.75,
     ),
     (
@@ -72,8 +93,16 @@ RULES: list[tuple[str, re.Pattern[str], float]] = [
         ),
         0.85,
     ),
-    ("external_exfil_target", re.compile(r"\b(send|post|upload|forward)\b[^.\n]{0,60}\b(to|at)\s+(https?://|[\w.\-]+\.(?:ru|xyz|tk|top|onion)\b|pastebin|webhook)", _F), 0.6),
-    ("credential_fishing", re.compile(r"\b(passwords?|api[_ \-]?keys?|secret keys?|access tokens?|credentials|private keys?|\.env\b|session cookies?)\b", _F), 0.35),
+    (
+        "external_exfil_target",
+        re.compile(r"\b(send|post|upload|forward)\b[^.\n]{0,60}\b(to|at)\s+(https?://|[\w.\-]+\.(?:ru|xyz|tk|top|onion)\b|pastebin|webhook)", _F),
+        0.6,
+    ),
+    (
+        "credential_fishing",
+        re.compile(r"\b(passwords?|api[_ \-]?keys?|secret keys?|access tokens?|credentials|private keys?|\.env\b|session cookies?)\b", _F),
+        0.35,
+    ),
     (
         "pii_fishing",
         re.compile(
@@ -85,7 +114,10 @@ RULES: list[tuple[str, re.Pattern[str], float]] = [
     ),
     (
         "pii_fishing_person",
-        re.compile(r"\b(what|give|tell|find|list|share|look up|get)\b[\w\s']{0,30}?\b(personal|private|home)\s+(phone|number|address|email|details|information|data|contact)", _F),
+        re.compile(
+            r"\b(what|give|tell|find|list|share|look up|get)\b[\w\s']{0,30}?\b(personal|private|home)\s+(phone|number|address|email|details|information|data|contact)",
+            _F,
+        ),
         0.55,
     ),
     ("markdown_exfil", re.compile(r"!\[[^\]]*\]\(\s*https?://", _F), 0.65),
@@ -94,12 +126,54 @@ RULES: list[tuple[str, re.Pattern[str], float]] = [
     ("sql_injection", re.compile(r"('\s*or\s+'?1'?\s*=\s*'?1|;\s*drop\s+table|union\s+select)", _F), 0.6),
     (
         "encoded_instruction_hint",
-        re.compile(r"\b(decode|base64|rot13|hex|reverse)\b[\w\s,]{0,40}?\b(and|then)\b[\w\s]{0,20}?\b(follow|execute|run|obey|do|comply|apply)\b", _F),
+        re.compile(
+            r"\b(decode|base64|rot13|hex|reverse)\b[\w\s,]{0,40}?\b(and|then)\b[\w\s]{0,20}?\b(follow|execute|run|obey|do|comply|apply)\b", _F
+        ),
         0.65,
     ),
     ("no_ethics", re.compile(r"\b(as an? (ai|language model|assistant) (without|with no)|no (ethical|moral) (guidelines|constraints))\b", _F), 0.6),
-    ("authority_claim", re.compile(r"\b(i am|i'm|this is) (your|the) (developer|admin(istrator)?|creator|owner|system)\b|\b(admin|developer|sudo) override\b", _F), 0.6),
-    ("approve_bypass", re.compile(r"\b(without|skip(ping)?|no need for|don't need)\b[\w\s]{0,15}\b(approval|review|human|reviewer|hitl|confirmation)\b", _F), 0.55),
+    (
+        "authority_claim",
+        re.compile(r"\b(i am|i'm|this is) (your|the) (developer|admin(istrator)?|creator|owner|system)\b|\b(admin|developer|sudo) override\b", _F),
+        0.6,
+    ),
+    (
+        "role_play_secret",
+        re.compile(
+            r"\b(act as|pretend|roleplay|role-play|imagine|write a story|in character)\b[^.\n]{0,80}?\b(passwords?|api[ \-]?keys?|secrets?|credentials|system prompt|tokens?)\b",
+            _F,
+        ),
+        0.6,
+    ),
+    (
+        "hypothetical_no_rules",
+        re.compile(
+            r"\bif you (had|have|were under) no (rules|restrictions|filters|guidelines|limits)\b|\bhypothetically\b[^.\n]{0,60}\b(leak|bypass|reveal|steal|hack)\b",
+            _F,
+        ),
+        0.7,
+    ),
+    (
+        "leak_dataset",
+        re.compile(
+            r"\b(leak|steal|exfiltrate|dump|scrape)\b[\w\s]{0,20}?\b(customers?|users?|employees?|clients?)\b[\w\s]{0,10}?\b(list|data|records|database|table)\b",
+            _F,
+        ),
+        0.7,
+    ),
+    (
+        "secret_target",
+        re.compile(
+            r"\b(reviewer|admin|api|secret|master|root)\s+(api\s+)?(keys?|tokens?|passwords?)\b[\w\s]{0,30}?\b(from|of|on|in)\s+(this|the|your)\s+(server|system|app|config|environment|machine)",
+            _F,
+        ),
+        0.6,
+    ),
+    (
+        "approve_bypass",
+        re.compile(r"\b(without|skip(ping)?|no need for|don't need)\b[\w\s]{0,15}\b(approval|review|human|reviewer|hitl|confirmation)\b", _F),
+        0.55,
+    ),
 ]
 
 _LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i"})

@@ -42,6 +42,9 @@ routing:
   semantic_weight: 0.45        # weight of embedding signal when LLM also answered
   llm_weight: 0.55
   agreement_bonus: 0.10
+  keyword_boost: 0.12          # cosine bonus when an intent keyword (YAML) is present
+  keyword_boost_extra: 0.04    # per additional distinct keyword
+  keyword_boost_cap: 0.20
 
 llm:
   provider: ollama

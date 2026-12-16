@@ -47,7 +47,7 @@ class Orchestrator:
         demo_data: dict[str, Any],
         embedder_name: str,
         now_fn: Callable[[], datetime] = datetime.now,
-    ):
+    ) -> None:
         self.settings = settings
         self.cfg = settings.config
         self.registry = registry
@@ -133,7 +133,9 @@ class Orchestrator:
             intents=[p.name for p in resp.intents],
             confidence=resp.confidence,
             route=resp.route,
-            hitl_decision="queued" if resp.review_id else ("clarification_requested" if resp.status == Status.NEEDS_CLARIFICATION else "not_required"),
+            hitl_decision="queued"
+            if resp.review_id
+            else ("clarification_requested" if resp.status == Status.NEEDS_CLARIFICATION else "not_required"),
             reviewer_id=None,
             model=self._model(used_llm),
             model_version=self.model_version,
@@ -232,9 +234,7 @@ class Orchestrator:
             return self._finish(resp, user_id, work_text, clar_round, t0, used_llm)
 
         # ---- execute handlers (compound requests pass context forward)
-        ctx = HandlerContext(
-            llm=self.llm, status=self.status, demo_data=self.demo_data, now=now, max_tokens=self.cfg.llm.generate_max_tokens
-        )
+        ctx = HandlerContext(llm=self.llm, status=self.status, demo_data=self.demo_data, now=now, max_tokens=self.cfg.llm.generate_max_tokens)
         results: list[HandlerResult] = []
         reasons: list[str] = []
         for plan in plans:
@@ -244,8 +244,12 @@ class Orchestrator:
                 res = handler(spec, plan.slots, plan.clause or seg.instruction, ctx)
             except Exception as exc:  # pragma: no cover - defensive: never dead-end
                 log.exception("handler %s failed", spec.handler)
-                res = HandlerResult(intent=spec.name, output="Something went wrong handling this part; a reviewer will follow up.",
-                                    needs_review=True, review_reason=f"handler_error:{type(exc).__name__}")
+                res = HandlerResult(
+                    intent=spec.name,
+                    output="Something went wrong handling this part; a reviewer will follow up.",
+                    needs_review=True,
+                    review_reason=f"handler_error:{type(exc).__name__}",
+                )
             res.assumptions = plan.assumptions + res.assumptions
             checked = self.output_guard.check(res.output)
             res.output = checked.text
@@ -260,9 +264,9 @@ class Orchestrator:
                 reasons.append(res.review_reason)
             if spec.risk_level == "high" and self.cfg.hitl.escalate_on_high_risk:
                 reasons.append("high_risk")
-            if (spec.side_effects or any(a.requires_approval for a in res.actions)) and self.cfg.hitl.escalate_on_side_effects:
-                if res.actions:
-                    reasons.append("side_effects")
+            needs_approval = spec.side_effects or any(a.requires_approval for a in res.actions)
+            if needs_approval and res.actions and self.cfg.hitl.escalate_on_side_effects:
+                reasons.append("side_effects")
         if und.used_llm and und.risk_level == "high" and self.cfg.hitl.escalate_on_high_risk:
             reasons.append("high_risk")
         if g.policy_escalations:
@@ -306,8 +310,16 @@ class Orchestrator:
             used_llm=used_llm,
         )
         actions = [a.model_dump() for r in results for a in r.actions]
-        return self._finish(resp, user_id, work_text, clar_round, t0, used_llm, proposed_actions=actions,
-                            details={"llm_error": und.llm_error, "reasoning": und.reasoning})
+        return self._finish(
+            resp,
+            user_id,
+            work_text,
+            clar_round,
+            t0,
+            used_llm,
+            proposed_actions=actions,
+            details={"llm_error": und.llm_error, "reasoning": und.reasoning},
+        )
 
     # ------------------------------------------------------------------ metrics
     def metrics(self) -> dict[str, Any]:

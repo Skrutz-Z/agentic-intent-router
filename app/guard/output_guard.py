@@ -28,7 +28,7 @@ class OutputCheck:
 
 
 class OutputGuard:
-    def __init__(self, redactor: PIIRedactor, policies: PolicySet):
+    def __init__(self, redactor: PIIRedactor, policies: PolicySet) -> None:
         self.redactor = redactor
         self.policies = policies
 

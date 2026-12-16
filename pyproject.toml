@@ -1,0 +1,33 @@
+[project]
+name = "intent-router"
+version = "1.0.0"
+description = "Compliance-first intent router with minimal follow-ups"
+requires-python = ">=3.11"
+license = "MIT"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]
+
+[tool.coverage.run]
+source = ["app", "scripts"]
+omit = ["scripts/init_env.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 150
+target-version = "py311"
+extend-exclude = [".venv", ".cache"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ANN", "RUF", "SIM"]
+ignore = ["E501", "S101", "ANN401", "RUF001", "RUF002", "RUF003", "S311", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "ANN", "B", "RUF012"]
+"eval/*" = ["S", "ANN"]

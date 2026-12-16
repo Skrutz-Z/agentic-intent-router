@@ -15,7 +15,20 @@ from typing import Any
 from app.storage import Database
 
 GENESIS = "0" * 64
-FIELDS = ("ts", "request_id", "event", "redacted_input", "intents", "confidence", "route", "hitl_decision", "reviewer_id", "model", "model_version", "details")
+FIELDS = (
+    "ts",
+    "request_id",
+    "event",
+    "redacted_input",
+    "intents",
+    "confidence",
+    "route",
+    "hitl_decision",
+    "reviewer_id",
+    "model",
+    "model_version",
+    "details",
+)
 
 
 def utcnow() -> str:
@@ -36,7 +49,7 @@ class VerifyResult:
 
 
 class AuditLog:
-    def __init__(self, db: Database):
+    def __init__(self, db: Database) -> None:
         self.db = db
 
     def append(
@@ -79,7 +92,7 @@ class AuditLog:
                 h = compute_hash(row, prev)
                 cols = ", ".join([*FIELDS, "prev_hash", "hash"])
                 marks = ", ".join(["?"] * (len(FIELDS) + 2))
-                self.db.conn.execute(f"INSERT INTO audit_log ({cols}) VALUES ({marks})", [row[k] for k in FIELDS] + [prev, h])  # nosec B608 - fixed column names
+                self.db.conn.execute(f"INSERT INTO audit_log ({cols}) VALUES ({marks})", [row[k] for k in FIELDS] + [prev, h])  # noqa: S608  # nosec B608 - fixed column names
                 self.db.conn.execute("COMMIT")
             except Exception:
                 self.db.conn.execute("ROLLBACK")

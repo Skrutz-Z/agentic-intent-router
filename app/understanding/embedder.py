@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import itertools
 import logging
 import re
 from typing import Protocol
@@ -25,14 +26,14 @@ class Embedder(Protocol):
 class HashingEmbedder:
     """Bag of word uni/bi-grams + char trigrams hashed into a fixed space (no downloads)."""
 
-    def __init__(self, dim: int = 4096):
+    def __init__(self, dim: int = 4096) -> None:
         self.dim = dim
         self.name = f"hashing-{dim}"
 
     def _features(self, text: str) -> list[tuple[str, float]]:
         words = re.findall(r"[a-z0-9]+", text.lower())
         feats: list[tuple[str, float]] = [(f"w:{w}", 1.0) for w in words]
-        feats += [(f"b:{a}_{b}", 0.7) for a, b in zip(words, words[1:], strict=False)]
+        feats += [(f"b:{a}_{b}", 0.7) for a, b in itertools.pairwise(words)]
         for w in words:
             padded = f"#{w}#"
             feats += [(f"c:{padded[i : i + 3]}", 0.3) for i in range(len(padded) - 2)]
@@ -50,7 +51,7 @@ class HashingEmbedder:
 
 
 class SentenceTransformerEmbedder:
-    def __init__(self, model_name: str, cache_dir: str):
+    def __init__(self, model_name: str, cache_dir: str) -> None:
         from sentence_transformers import SentenceTransformer
 
         cache = cache_dir if cache_dir.startswith(("/", "\\")) or ":" in cache_dir else str(ROOT / cache_dir)

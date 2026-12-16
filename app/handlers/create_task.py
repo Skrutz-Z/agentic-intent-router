@@ -16,7 +16,7 @@ def handle(spec: IntentSpec, slots: dict[str, Any], clause: str, ctx: HandlerCon
     payload = {"title": title, "due": due, "priority": priority}
     return HandlerResult(
         intent=spec.name,
-        output=f"Task ready to create (simulated): \"{title}\". Due {due}, priority {priority}.",
+        output=f'Task ready to create (simulated): "{title}". Due {due}, priority {priority}.',
         actions=[Action(type="create_task", payload=payload)],
         data=payload,
     )

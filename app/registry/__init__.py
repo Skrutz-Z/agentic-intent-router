@@ -24,6 +24,7 @@ class IntentSpec(BaseModel):
     side_effects: bool = False
     handler: str = "generic"
     examples: list[str] = Field(default_factory=list)
+    keywords: list[str] = Field(default_factory=list)  # lexical cues (typo-tolerant), boost the embedding score
     slots: dict[str, SlotSpec] = Field(default_factory=dict)
     fallback: bool = False
 
@@ -46,7 +47,7 @@ class RegistryFile(BaseModel):
 
 
 class Registry:
-    def __init__(self, intents: list[IntentSpec]):
+    def __init__(self, intents: list[IntentSpec]) -> None:
         self._intents = {i.name: i for i in intents}
         self.fallback = next(i.name for i in intents if i.fallback)
 

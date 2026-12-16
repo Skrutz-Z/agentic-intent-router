@@ -15,12 +15,12 @@ from app.policies import PolicySet
 
 log = logging.getLogger(__name__)
 
-_INVISIBLE = re.compile(r"[​-‏‪-‮⁠-⁤﻿­]")
+_INVISIBLE = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff\u00ad]")  # zero-width, bidi overrides, soft hyphen
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 
 class InputRejected(ValueError):
-    def __init__(self, reason: str, status_code: int = 422):
+    def __init__(self, reason: str, status_code: int = 422) -> None:
         super().__init__(reason)
         self.reason = reason
         self.status_code = status_code
@@ -46,7 +46,7 @@ def normalize(text: str) -> str:
 
 
 class InputGuard:
-    def __init__(self, settings: Settings, redactor: PIIRedactor, policies: PolicySet):
+    def __init__(self, settings: Settings, redactor: PIIRedactor, policies: PolicySet) -> None:
         self.settings = settings
         self.redactor = redactor
         self.policies = policies

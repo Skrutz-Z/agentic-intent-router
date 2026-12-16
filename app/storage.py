@@ -99,7 +99,7 @@ BEGIN SELECT RAISE(ABORT, 'audit_log is append-only (use scripts/purge.py)'); EN
 
 
 class Database:
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path) -> None:
         self.path = str(path)
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)

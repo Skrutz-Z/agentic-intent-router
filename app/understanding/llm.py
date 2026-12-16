@@ -90,7 +90,7 @@ class OllamaClient:
         generate_max_tokens: int = 320,
         temperature: float = 0.0,
         transport: httpx.BaseTransport | None = None,
-    ):
+    ) -> None:
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.timeout_s = timeout_s
@@ -194,7 +194,7 @@ class MockLLM:
 class LLMStatus:
     """Tracks whether the LLM is usable; refreshed by a background thread."""
 
-    def __init__(self, client: LLMClient | None, interval_s: float = 30):
+    def __init__(self, client: LLMClient | None, interval_s: float = 30) -> None:
         self.client = client
         self.interval_s = interval_s
         self.online = False

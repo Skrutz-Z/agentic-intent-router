@@ -32,7 +32,7 @@ class Understanding:
 
 
 class IntentUnderstanding:
-    def __init__(self, registry: Registry, matcher: SemanticMatcher, llm: LLMClient | None, status: LLMStatus, cfg: RoutingCfg):
+    def __init__(self, registry: Registry, matcher: SemanticMatcher, llm: LLMClient | None, status: LLMStatus, cfg: RoutingCfg) -> None:
         self.registry = registry
         self.matcher = matcher
         self.llm = llm

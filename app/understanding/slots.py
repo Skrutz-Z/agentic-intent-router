@@ -11,14 +11,73 @@ from app.registry import IntentSpec
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 _WD_ABBR = {w[:3]: i for i, w in enumerate(WEEKDAYS)} | {"tues": 1, "thur": 3, "thurs": 3}
 LANGUAGES = [
-    "english", "spanish", "french", "german", "italian", "portuguese", "dutch", "hindi", "bengali", "marathi",
-    "tamil", "telugu", "urdu", "arabic", "chinese", "mandarin", "cantonese", "japanese", "korean", "russian",
-    "polish", "turkish", "swedish", "norwegian", "danish", "finnish", "greek", "hebrew", "thai", "vietnamese",
-    "indonesian", "malay", "ukrainian", "czech", "romanian", "hungarian", "punjabi", "gujarati", "kannada", "swahili",
+    "english",
+    "spanish",
+    "french",
+    "german",
+    "italian",
+    "portuguese",
+    "dutch",
+    "hindi",
+    "bengali",
+    "marathi",
+    "tamil",
+    "telugu",
+    "urdu",
+    "arabic",
+    "chinese",
+    "mandarin",
+    "cantonese",
+    "japanese",
+    "korean",
+    "russian",
+    "polish",
+    "turkish",
+    "swedish",
+    "norwegian",
+    "danish",
+    "finnish",
+    "greek",
+    "hebrew",
+    "thai",
+    "vietnamese",
+    "indonesian",
+    "malay",
+    "ukrainian",
+    "czech",
+    "romanian",
+    "hungarian",
+    "punjabi",
+    "gujarati",
+    "kannada",
+    "swahili",
 ]
 _INFINITIVES = {
-    "ask", "say", "tell", "let", "confirm", "request", "be", "do", "get", "make", "see", "check", "inform", "follow",
-    "remind", "thank", "apologize", "explain", "discuss", "share", "update", "schedule", "invite", "send", "review",
+    "ask",
+    "say",
+    "tell",
+    "let",
+    "confirm",
+    "request",
+    "be",
+    "do",
+    "get",
+    "make",
+    "see",
+    "check",
+    "inform",
+    "follow",
+    "remind",
+    "thank",
+    "apologize",
+    "explain",
+    "discuss",
+    "share",
+    "update",
+    "schedule",
+    "invite",
+    "send",
+    "review",
 }
 _STOP_NAMES = {"me", "it", "this", "that", "them", "us", "the", "a", "an", "my", "our", "your", "about", "regarding", "on", "in", "for"}
 
@@ -117,8 +176,10 @@ def extract_recipient(text: str) -> str | None:
     )
     for m in re.finditer(pat, text, re.I):
         cand = _clean_name(m.group(1))
-        if cand and cand.lower() not in {"an", "a", "email", "mail", "e-mail", "message", "note", "reply"} and not re.match(
-            r"^(?:my|the|our) (?:task|calendar|list|todo)", cand, re.I
+        if (
+            cand
+            and cand.lower() not in {"an", "a", "email", "mail", "e-mail", "message", "note", "reply"}
+            and not re.match(r"^(?:my|the|our) (?:task|calendar|list|todo)", cand, re.I)
         ):
             if cand.lower().split()[0] in {"spanish", "french"} or cand.lower() in LANGUAGES:
                 continue
@@ -127,7 +188,9 @@ def extract_recipient(text: str) -> str | None:
 
 
 def extract_topic(text: str) -> str | None:
-    m = re.search(r"\b(?:about|regarding|re:|on the subject of|concerning)\s+(.+?)(?=[.?!;]|$|\s+(?:and|then|to)\s+(?:send|email|cc|schedule))", text, re.I)
+    m = re.search(
+        r"\b(?:about|regarding|re:|on the subject of|concerning)\s+(.+?)(?=[.?!;]|$|\s+(?:and|then|to)\s+(?:send|email|cc|schedule))", text, re.I
+    )
     if m:
         return m.group(1).strip(" ,.")[:120] or None
     m = re.search(r"\basking (?:for|about)\s+(.+?)(?=[.?!;]|$)", text, re.I)
@@ -136,8 +199,16 @@ def extract_topic(text: str) -> str | None:
 
 def extract_tone(text: str) -> str | None:
     t = text.lower()
-    for word, tone in [("formal", "formal"), ("friendly", "friendly"), ("casual", "casual"), ("polite", "polite"),
-                       ("apolog", "apologetic"), ("firm", "firm"), ("urgent", "urgent"), ("warm", "warm")]:
+    for word, tone in [
+        ("formal", "formal"),
+        ("friendly", "friendly"),
+        ("casual", "casual"),
+        ("polite", "polite"),
+        ("apolog", "apologetic"),
+        ("firm", "firm"),
+        ("urgent", "urgent"),
+        ("warm", "warm"),
+    ]:
         if word in t:
             return tone
     return None
@@ -150,16 +221,14 @@ def extract_task_title(text: str) -> str | None:
     m = re.search(
         r"\b(?:remind me to|reminder to|remember to|task to|todo to|to-do to|forget to|ticket to|note down|"
         r"add (?:a )?(?:task|todo|to-do|reminder)(?: to| for)?|create (?:a )?(?:task|todo|to-do|ticket)(?: to| for)?|"
-        r"make (?:a )?(?:task|ticket|todo)(?: to| for)?|set (?:a )?reminder(?: to| for)?|log (?:a )?task(?: to)?)\s+(.+)",
+        r"make (?:a )?(?:task|ticket|todo)(?: to| for)?|set (?:a )?reminder(?: to| for)?|log (?:a )?task(?: to)?|add to my list|remember to|remi?nd me (?:to|2))\s*[:\-]?\s+(.+)",
         text,
         re.I,
     )
     if not m:
         return None
     title = m.group(1)
-    title = re.split(
-        r"\s+(?:by|on|at|before|due|tomorrow|today|tonight|next|this|in \d+|every)\b|[,.;!?]", title, maxsplit=1, flags=re.I
-    )[0]
+    title = re.split(r"\s+(?:by|on|at|before|due|tomorrow|today|tonight|next|this|in \d+|every)\b|[,.;!?]", title, maxsplit=1, flags=re.I)[0]
     title = title.strip(" ,.")
     return title or None
 
@@ -249,7 +318,11 @@ def extract_meeting_topic(text: str) -> str | None:
     topic = extract_topic(text)
     if topic:
         return topic
-    m = re.search(r"\b(kickoff|kick-off|1:1|one-on-one|sync|standup|stand-up|review|retro|retrospective|planning|demo|interview|catch up|catch-up)\b", text, re.I)
+    m = re.search(
+        r"\b(kickoff|kick-off|1:1|one-on-one|sync|standup|stand-up|review|retro|retrospective|planning|demo|interview|catch up|catch-up)\b",
+        text,
+        re.I,
+    )
     return m.group(1).lower() if m else None
 
 
@@ -269,7 +342,11 @@ def extract_summary_length(text: str) -> str | None:
 
 def extract_fields(text: str) -> str | None:
     t = text.lower()
-    found = [f for f in ["action items", "dates", "deadlines", "amounts", "names", "emails", "phone numbers", "decisions", "contact details", "figures"] if f.rstrip("s") in t]
+    found = [
+        f
+        for f in ["action items", "dates", "deadlines", "amounts", "names", "emails", "phone numbers", "decisions", "contact details", "figures"]
+        if f.rstrip("s") in t
+    ]
     if "dollar" in t or "money" in t or "cost" in t:
         found.append("amounts")
     return ", ".join(dict.fromkeys(found)) or None
@@ -304,7 +381,7 @@ def extract_slots(spec: IntentSpec, clause: str, payload: str | None, full_text:
         elif slot == "tone":
             value = extract_tone(full_text)
         elif slot == "title":
-            value = extract_task_title(clause) or extract_task_title(full_text)
+            value = extract_task_title(clause) or extract_task_title(full_text) or ((payload or "").split("\n")[0][:120] or None)
         elif slot in ("due", "when"):
             parsed = parse_when(clause, now) or parse_when(full_text, now)
             value = f"{fmt_when(parsed[0])} ({parsed[1]})" if parsed and parsed[1] else (fmt_when(parsed[0]) if parsed else None)

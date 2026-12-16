@@ -64,9 +64,7 @@ class PIICfg(BaseModel):
     enabled: bool = True
     spacy_model: str | None = None
     score_threshold: float = Field(0.4, ge=0, le=1)
-    entities: list[str] = Field(
-        default_factory=lambda: ["EMAIL_ADDRESS", "PHONE_NUMBER", "CREDIT_CARD", "IBAN_CODE", "IP_ADDRESS", "US_SSN"]
-    )
+    entities: list[str] = Field(default_factory=lambda: ["EMAIL_ADDRESS", "PHONE_NUMBER", "CREDIT_CARD", "IBAN_CODE", "IP_ADDRESS", "US_SSN"])
 
 
 class EmbeddingsCfg(BaseModel):
@@ -87,6 +85,9 @@ class RoutingCfg(BaseModel):
     semantic_weight: float = Field(0.45, ge=0, le=1)
     llm_weight: float = Field(0.55, ge=0, le=1)
     agreement_bonus: float = Field(0.10, ge=0, le=1)
+    keyword_boost: float = Field(0.12, ge=0, le=0.5)
+    keyword_boost_extra: float = Field(0.04, ge=0, le=0.5)
+    keyword_boost_cap: float = Field(0.20, ge=0, le=0.5)
 
     @model_validator(mode="after")
     def _ordering(self) -> RoutingCfg:

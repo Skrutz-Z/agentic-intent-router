@@ -14,8 +14,12 @@ _DATE = re.compile(
     rf"tomorrow|today|end of (?:the )?(?:week|month|quarter)|eod|q[1-4](?: \d{{4}})?)\b",
     re.I,
 )
-_AMOUNT = re.compile(r"(?:[$€£₹]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:k|m|bn|million|billion))?|\b\d[\d,]*(?:\.\d+)?\s?(?:usd|eur|gbp|inr|dollars|euros)\b)", re.I)
-_ACTION = re.compile(r"\b(will|to do|todo|action|need(?:s)? to|must|should|please|follow up|assigned|owner|by (?:mon|tue|wed|thu|fri|eod|end|next|\d))", re.I)
+_AMOUNT = re.compile(
+    r"(?:[$€£₹]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:k|m|bn|million|billion))?|\b\d[\d,]*(?:\.\d+)?\s?(?:usd|eur|gbp|inr|dollars|euros)\b)", re.I
+)
+_ACTION = re.compile(
+    r"\b(will|to do|todo|action|need(?:s)? to|must|should|please|follow up|assigned|owner|by (?:mon|tue|wed|thu|fri|eod|end|next|\d))", re.I
+)
 _DECISION = re.compile(r"\b(decided|agreed|approved|resolved|concluded|signed off)\b", re.I)
 _PLACEHOLDER = re.compile(r"<(EMAIL_ADDRESS|PHONE_NUMBER|[A-Z_]+)>")
 

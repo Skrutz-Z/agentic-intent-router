@@ -15,7 +15,7 @@ class ReviewError(ValueError):
 
 
 class ReviewQueue:
-    def __init__(self, db: Database, audit: AuditLog, intent_names: list[str] | None = None):
+    def __init__(self, db: Database, audit: AuditLog, intent_names: list[str] | None = None) -> None:
         self.db = db
         self.audit = audit
         self.intent_names = set(intent_names or [])
@@ -115,7 +115,14 @@ class ReviewQueue:
         intent = corrected_intent or predicted
         self.db.execute(
             "INSERT INTO labelled_examples (ts, request_id, text, intent, label, reviewer_id) VALUES (?, ?, ?, ?, ?, ?)",
-            (utcnow(), review["request_id"], text, intent, "confirmed" if label == "up" else ("corrected" if corrected_intent else "rejected"), reviewer),
+            (
+                utcnow(),
+                review["request_id"],
+                text,
+                intent,
+                "confirmed" if label == "up" else ("corrected" if corrected_intent else "rejected"),
+                reviewer,
+            ),
         )
         self.audit.append(
             "label_feedback",

@@ -43,7 +43,7 @@ _LLM_DEFAULT: Any = object()
 
 def build_container(
     settings: Settings | None = None,
-    llm: LLMClient | None | Any = _LLM_DEFAULT,
+    llm: LLMClient | Any | None = _LLM_DEFAULT,
     embedder: Embedder | None = None,
     db_path: str | None = None,
     check_llm: bool = True,

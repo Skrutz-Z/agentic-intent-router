@@ -1,7 +1,5 @@
 """FastAPI application: intake UI (/), HITL dashboard (/review), JSON API (/api/*), docs (/docs)."""
 
-from __future__ import annotations
-
 import json
 import logging
 from collections.abc import AsyncIterator
@@ -118,11 +116,15 @@ def create_app(container: Container | None = None, start_health_thread: bool = T
 
     @app.get("/api/intents", tags=["routing"])
     def intents(_: Annotated[Principal, Depends(user)]) -> list[dict[str, Any]]:
-        return [{"name": i.name, "description": i.description, "risk_level": i.risk_level, "side_effects": i.side_effects} for i in get_c().registry.all()]
+        return [
+            {"name": i.name, "description": i.description, "risk_level": i.risk_level, "side_effects": i.side_effects} for i in get_c().registry.all()
+        ]
 
     # ---------------- reviewer API
     @app.get("/api/reviews", tags=["review"])
-    def list_reviews(_: Annotated[Principal, Depends(reviewer)], status: str | None = Query("pending", pattern="^(pending|approved|rejected|edited|all)$")) -> list[dict[str, Any]]:
+    def list_reviews(
+        _: Annotated[Principal, Depends(reviewer)], status: str | None = Query("pending", pattern="^(pending|approved|rejected|edited|all)$")
+    ) -> list[dict[str, Any]]:
         return get_c().reviews.list(None if status == "all" else status)
 
     @app.get("/api/reviews/{review_id}", tags=["review"])
