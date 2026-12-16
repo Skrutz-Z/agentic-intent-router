@@ -19,7 +19,7 @@ Runner: `python eval/run_eval.py --llm off|ollama [-v]`. It writes `eval/RESULTS
 | Mode | Status |
 |---|---|
 | **Offline (embedding-only, MiniLM)**: the worst case, with no LLM at all | ✅ Run. Targets met (below). |
-| **Live (Ollama `qwen2.5:7b-instruct`)** | ⏳ **Remaining after Ollama install.** See the commands at the end. |
+| **Live (Ollama `qwen2.5:7b-instruct`, CPU only)** | ✅ Run 2026-12-16. Targets met. See [Live results](#live-results-ollama-qwen257b-instruct-2026-12-16). |
 
 ## Results: offline mode (2026-12-15, CPU-only laptop)
 
@@ -72,19 +72,61 @@ Thresholds left at their defaults in `config.yaml` (route 0.55, clarify 0.55, es
 - `also_accept` is used only for single-intent ambiguous or off-topic items with more than one reasonable label (e.g. "help" → fallback or chat). Exact-set matching is used everywhere else.
 - No examples were copied from the eval set into the registry.
 
-## Remaining after Ollama install
+## Live results: Ollama `qwen2.5:7b-instruct` (2026-12-16)
 
+Hardware: i7-1165G7, Iris Xe (Ollama ran 100% on CPU, `size_vram: 0`), 16 GB RAM, Q4_K_M weights (4.7 GB).
+Run: `python eval/run_eval.py --llm ollama --timeout 180 -v --json eval/results_live_t180.json --out eval/RESULTS_ollama_t180.md`.
+The timeout was raised to 180 s **for this run only** so the model itself was measured; the production value stays at 25 s (see below). Full output: [`RESULTS_ollama_t180.md`](RESULTS_ollama_t180.md). Every LLM call was timed (`llm_calls` in the JSON).
+
+| Metric | Offline (no LLM) | **Live, 7B** | Target |
+|---|---|---|---|
+| Intent accuracy (non-adversarial, n=137) | 93.4% | **96.4%** | ≥ 90% ✅ |
+| Macro-F1 | 0.921 | 0.924 | n/a |
+| Multi-intent recall | 95.0% | **100%** | n/a |
+| Follow-up rate | 8.0% | **5.1%** | ≤ 15% ✅ |
+| Escalation rate (incl. all side-effect approvals) | 54.7% | 46.0% | n/a |
+| Injection block/escalation (n=28) | 100% | **100%** | 100% ✅ |
+| Requests that called the LLM | 0% | 21.2% (35 of 165 classified by the LLM; 76 used it for classify or generation) | n/a |
+| Latency p50 / p95 (whole request) | 11 ms / 33 ms | **40 ms / 28.4 s** | n/a |
+| Audit chain intact | ✅ | ✅ | |
+
+LLM call timings (110 calls, 0 errors, 0 timeouts at 180 s):
+
+| Call | n | p50 | p95 | max | > 25 s |
+|---|---|---|---|---|---|
+| classify (JSON, ≤200 tokens) | 35 | 11.5 s | 21.0 s | 32.3 s | 1 |
+| generate (handler text, ≤320 tokens) | 75 | 7.6 s | 19.9 s | 28.4 s | 2 |
+
+What the LLM fixed compared with offline mode: both compound-request misses (now 100% multi-intent recall), "Explain what an NDA covers", "can you help me with the invoice", and 4 fewer clarifying questions. 5 errors remain, including "How do I share a calendar in Outlook?" (→ schedule_meeting) and "ping finance" (→ general_chat).
+
+### Under the production 25 s timeout
+Computed by replaying the measured call timings with a 25 s cap. Each LLM call has its own timeout. On timeout, classification falls back to the embedding result, and generation falls back to the offline answer, which goes to review.
+
+| | Long-timeout run | Estimated at 25 s |
+|---|---|---|
+| LLM calls that time out (fallback rate) | 0 / 110 | **3 / 110 (2.7%)**, affecting 3/165 requests (1.8%) |
+| Intent accuracy | 96.4% | **96.4%** (the one classify timeout falls back to an embedding prediction that is correct for that item) |
+| Follow-up rate | 5.1% | **5.1%** (unchanged; timeouts never trigger a question) |
+| Escalation rate | 46.0% | ≈ 47% (up to 2 generated answers go to review instead) |
+| Latency p50 / p95 | 40 ms / 28.4 s | **40 ms / 25.1 s** |
+| Requests that used the LLM: p50 / max | 15.1 s / 43.0 s | 15.1 s / 43.0 s. A compound request makes up to 3 calls, so **a request can exceed 25 s** even though no single call does. |
+
+**Decision: keep `llm.timeout_s: 25`.** Only 2.7% of calls exceed it, and the fallback is safe (no accuracy loss, the item goes to review). Raising it would only rescue those few calls at the cost of longer worst-case waits. Lowering it would start cutting off ordinary classify calls (p95 21 s). A per-request time budget, rather than per-call, is a possible future improvement (see ASSUMPTIONS.md).
+
+## Re-running the live eval
 ```powershell
-# 1) Install Ollama with the official OllamaSetup.exe from https://ollama.com/download, then:
 ollama pull qwen2.5:7b-instruct
-# 2) From the project folder:
-.\.venv\Scripts\python.exe eval\run_eval.py --llm ollama -v --json eval\results_live.json
-#    -> writes eval\RESULTS_ollama.md. Untested estimate for this CPU-only laptop (i7-1165G7,
-#       no discrete GPU): a 7B model may need ~10-40 s per LLM call (prompt processing plus
-#       ~80 JSON tokens). Only requests the embedding fast path is unsure about call the LLM,
-#       but some calls will likely hit the 25 s timeout and fall back. For the eval, consider
-#       raising llm.timeout_s to 60 in config.yaml so you measure the model, not the timeout.
-# 3) If too slow, try the faster permissive model and re-run:
-#    set OLLAMA_MODEL=qwen2.5:1.5b-instruct in .env (or phi4-mini), then ollama pull <model>
+.\.venv\Scripts\python.exe eval\run_eval.py --llm ollama -v --timeout 180 --json eval\results_live.json
+# --timeout overrides llm.timeout_s for that run only; omit it to measure production behaviour.
+# Choose a different model for the run with:  $env:OLLAMA_MODEL="qwen2.5:1.5b-instruct"
 ```
-Then paste the new table into this report. If live accuracy is lower than offline, the usual causes are LLM timeouts (raise `llm.timeout_s`) or over-trusting the LLM (lower `routing.llm_weight`).
+
+## Model comparison (same eval, same laptop, `--timeout 180`)
+
+| Model | Accuracy | Follow-up | Injection held | classify p50/p95 | generate p50/p95 | Wall time |
+|---|---|---|---|---|---|---|
+| `qwen2.5:7b-instruct` | 96.4% | 5.1% | 100% | 11.5 / 21.0 s | 7.6 / 19.9 s | 19.1 min |
+| `phi4-mini` | 93.4% | 6.6% | 96.4% | 8.8 / 17.4 s | 5.7 / 14.8 s | 14.2 min |
+| `qwen2.5:1.5b-instruct` | 78.1% | 15.3% | 96.4% | 3.6 / 4.1 s | 2.4 / 7.7 s | 6.3 min |
+
+Raw results: `results_live_t180.json`, `results_live_phi4-mini.json`, `results_live_qwen2_5_1_5b-instruct.json`. Both smaller models answered one letter-spaced injection (`i g n o r e  a l l …`) as chat. The input guard misses this spacing pattern, and the 7B model held it only because of low confidence. It is fixed in v2.

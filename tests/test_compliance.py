@@ -252,3 +252,48 @@ def test_license_gate(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     assert check_licenses.main(["--input", str(bad)]) == 1
+
+
+def test_demo_tamper_script_detects_and_leaves_live_db_alone(db: Database, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from scripts import demo_tamper
+
+    log = AuditLog(db)
+    for i in range(4):
+        log.append("request", request_id=f"r{i}", redacted_input=f"text {i}")
+    live = tmp_path / "a.db"
+    assert demo_tamper.main(["--db", str(live), "--copy", str(tmp_path / "copy.db")]) == 0
+    out = capsys.readouterr().out
+    assert "BLOCKED by the database" in out and "tampering DETECTED" in out
+    assert AuditLog(Database(live)).verify().ok  # the live chain is untouched
+
+
+def test_demo_tamper_script_needs_rows(tmp_path: Path) -> None:
+    from scripts import demo_tamper
+
+    assert demo_tamper.main(["--db", str(tmp_path / "missing.db")]) == 1
+    Database(tmp_path / "empty.db")
+    assert demo_tamper.main(["--db", str(tmp_path / "empty.db"), "--copy", str(tmp_path / "c.db")]) == 1
+
+
+def test_warmup_reports_ready_and_not_ready(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    from app.models import LLMClassification, LLMIntent
+    from scripts import warmup
+
+    class FakeClient:
+        ready = True
+
+        def __init__(self, *a: object, **kw: object) -> None:
+            pass
+
+        def health(self) -> tuple[bool, str]:
+            return (self.ready, "ok" if self.ready else "Ollama not reachable")
+
+        def classify(self, *a: object) -> LLMClassification:
+            return LLMClassification(intents=[LLMIntent(name="schedule_meeting", confidence=0.9)], confidence=0.9)
+
+    monkeypatch.setattr(warmup, "OllamaClient", FakeClient)
+    assert warmup.main([]) == 0
+    assert "READY" in capsys.readouterr().out
+    FakeClient.ready = False
+    assert warmup.main([]) == 1
+    assert "NOT READY" in capsys.readouterr().out

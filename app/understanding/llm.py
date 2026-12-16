@@ -89,6 +89,7 @@ class OllamaClient:
         classify_max_tokens: int = 200,
         generate_max_tokens: int = 320,
         temperature: float = 0.0,
+        keep_alive: str = "30m",
         transport: httpx.BaseTransport | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
@@ -97,6 +98,7 @@ class OllamaClient:
         self.classify_max_tokens = classify_max_tokens
         self.generate_max_tokens = generate_max_tokens
         self.temperature = temperature
+        self.keep_alive = keep_alive
         self._transport = transport
 
     def _client(self, timeout: float) -> httpx.Client:
@@ -121,7 +123,7 @@ class OllamaClient:
             "model": self.model,
             "messages": messages,
             "stream": False,
-            "keep_alive": "10m",
+            "keep_alive": self.keep_alive,
             "options": {"temperature": self.temperature, "num_predict": max_tokens},
         }
         if fmt is not None:

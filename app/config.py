@@ -107,6 +107,7 @@ class LLMCfg(BaseModel):
     generate_max_tokens: int = Field(320, ge=16)
     temperature: float = Field(0.0, ge=0, le=2)
     health_check_interval_s: float = Field(30, gt=0)
+    keep_alive: str = Field("30m", pattern=r"^\d+[smh]?$")
 
 
 class HITLCfg(BaseModel):

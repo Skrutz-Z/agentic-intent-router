@@ -12,7 +12,7 @@ filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]
 
 [tool.coverage.run]
 source = ["app", "scripts"]
-omit = ["scripts/init_env.py"]
+omit = ["scripts/init_env.py", "scripts/demo_dryrun.py"]  # demo_dryrun is itself a live end-to-end harness (needs a running server)
 
 [tool.coverage.report]
 fail_under = 80

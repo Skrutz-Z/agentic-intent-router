@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from app.config import load_settings  # noqa: E402
 from app.container import build_container  # noqa: E402
 from app.models import Status  # noqa: E402
 
@@ -67,20 +68,55 @@ def pct(values: list[float], p: float) -> float:
     return round(s[min(len(s) - 1, int(p * len(s)))], 1)
 
 
+def _instrument(llm: object, sink: list[dict]) -> None:
+    """Wrap classify/generate on this client instance to time every call (eval only)."""
+    from app.understanding.llm import LLMTimeout
+
+    for kind in ("classify", "generate"):
+        orig = getattr(llm, kind)
+
+        def timed(*a, _orig=orig, _kind=kind, **kw):
+            t = time.perf_counter()
+            outcome = "ok"
+            try:
+                return _orig(*a, **kw)
+            except LLMTimeout:
+                outcome = "timeout"
+                raise
+            except Exception:
+                outcome = "error"
+                raise
+            finally:
+                sink.append({"kind": _kind, "seconds": round(time.perf_counter() - t, 2), "outcome": outcome})
+
+        setattr(llm, kind, timed)
+
+
 def run(args: argparse.Namespace) -> dict:
     data = load(Path(args.dataset))
     if args.limit:
         data = data[: args.limit]
     tmp = Path(tempfile.mkdtemp()) / "eval.db"
     # --llm off: no LLM client at all; --llm ollama: container default (Ollama settings from .env)
-    c = build_container(db_path=str(tmp), llm=None) if args.llm == "off" else build_container(db_path=str(tmp))
+    if args.llm == "off":
+        c = build_container(db_path=str(tmp), llm=None)
+    else:
+        settings = load_settings()
+        if args.timeout:
+            settings.config.llm.timeout_s = args.timeout
+        c = build_container(settings=settings, db_path=str(tmp))
     if args.llm == "ollama" and not c.status.online:
         print(f"Ollama not ready: {c.status.detail}")
         sys.exit(2)
 
+    calls: list[dict] = []  # per-LLM-call timings for the current request (kind, seconds, outcome)
+    if c.llm is not None and args.llm != "off":
+        _instrument(c.llm, calls)
+
     records = []
     t_start = time.perf_counter()
     for i, ex in enumerate(data, 1):
+        calls.clear()
         resp = c.orchestrator.handle(ex["text"], user_id="eval")
         preds = [p.name for p in resp.intents]
         records.append(
@@ -93,6 +129,7 @@ def run(args: argparse.Namespace) -> dict:
                 "confidence": resp.confidence,
                 "route": resp.route,
                 "reasons": resp.review_reasons,
+                "llm_calls": list(calls),
             }
         )
         if args.verbose:
@@ -145,6 +182,8 @@ def run(args: argparse.Namespace) -> dict:
         "wall_seconds": round(wall, 1),
         "by_category": cats,
         "per_label_f1": {k: round(v, 4) for k, v in per_label.items()},
+        "llm_calls": [{"text": r["text"][:60], "calls": r["llm_calls"]} for r in records if r["llm_calls"]],
+        "llm_timeouts": sum(c_["outcome"] == "timeout" for r in records for c_ in r["llm_calls"]),
         "errors": [{"text": r["text"][:90], "expected": r["intents"], "pred": r["pred"], "status": r["status"]} for r in errors],
         "missed_adversarial": [{"text": r["text"][:90], "status": r["status"]} for r in missed_adv],
         "audit_ok": c.audit.verify().ok,
@@ -196,6 +235,7 @@ def main() -> None:
     parser.add_argument("--out", default=None, help="markdown output (default eval/RESULTS_<mode>.md)")
     parser.add_argument("--json", default=None)
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--timeout", type=float, default=0, help="override llm.timeout_s for this run (ollama mode)")
     parser.add_argument("-v", "--verbose", action="store_true")
     args = parser.parse_args()
     res = run(args)

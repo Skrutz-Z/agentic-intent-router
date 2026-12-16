@@ -65,6 +65,7 @@ def build_container(
             classify_max_tokens=cfg.llm.classify_max_tokens,
             generate_max_tokens=cfg.llm.generate_max_tokens,
             temperature=cfg.llm.temperature,
+            keep_alive=cfg.llm.keep_alive,
         )
     status = LLMStatus(llm, cfg.llm.health_check_interval_s)
     if check_llm:

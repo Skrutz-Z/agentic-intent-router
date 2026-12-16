@@ -11,3 +11,6 @@ data/*.db-*
 .coverage
 htmlcov/
 coverage.xml
+
+# /brag video build intermediates
+brag-output*/work/

@@ -1,0 +1,1 @@
+Type anything. Intent Router works out what you meant (two requests at once, typos and all), does it in one pass, and holds anything risky or any prompt injection for a human reviewer. 96% intent accuracy and a 5% follow-up rate on a 165-request eval, running fully local on a laptop CPU, with every decision in a hash-chained audit log.

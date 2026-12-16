@@ -57,6 +57,7 @@ llm:
   generate_max_tokens: 320     # num_predict cap for handler generation
   temperature: 0.0
   health_check_interval_s: 30
+  keep_alive: 30m              # how long Ollama keeps the model loaded after a call (avoids reload pauses)
 
 hitl:
   enabled: true
