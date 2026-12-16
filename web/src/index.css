@@ -1,0 +1,190 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/manrope";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Signalbox identity: warm paper + deep signal-teal + lamp amber. Colors meet WCAG 2.2 AA
+   (4.5:1 for text, 3:1 for UI boundaries) in both themes. */
+:root {
+  --background: #f7f5f0;
+  --foreground: #14201f;
+  --card: #fffdf9;
+  --card-foreground: #14201f;
+  --popover: #fffdf9;
+  --popover-foreground: #14201f;
+  --primary: #0d5c57;
+  --primary-foreground: #f7fbfa;
+  --secondary: #ebe7de;
+  --secondary-foreground: #1d2a29;
+  --muted: #efece5;
+  --muted-foreground: #56615f;
+  --accent: #e4efe9;
+  --accent-foreground: #0b3f3b;
+  --signal: #b86a00; /* amber, text-safe on light */
+  --signal-soft: #fbecd2;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --success: #1f7a4d;
+  --border: #ddd8cc;
+  --input: #8b9391;
+  --ring: #0d5c57;
+  --sidebar: #efebe2;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: #0e1514;
+  --foreground: #e8eeec;
+  --card: #141d1c;
+  --card-foreground: #e8eeec;
+  --popover: #172221;
+  --popover-foreground: #e8eeec;
+  --primary: #4fc2b4;
+  --primary-foreground: #04201d;
+  --secondary: #1d2928;
+  --secondary-foreground: #e8eeec;
+  --muted: #18221f;
+  --muted-foreground: #9fb0ad;
+  --accent: #1b302d;
+  --accent-foreground: #c9efe8;
+  --signal: #f5b453;
+  --signal-soft: #3a2a10;
+  --destructive: #f2786b;
+  --destructive-foreground: #1f0503;
+  --success: #5fd39a;
+  --border: #26332f;
+  --input: #5d6e6a;
+  --ring: #4fc2b4;
+  --sidebar: #111a19;
+}
+
+@theme inline {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "DejaVu Sans Mono", monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- rendered markdown ---------- */
+.prose-chat {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.prose-chat > * + * {
+  margin-top: 0.75em;
+}
+.prose-chat h1,
+.prose-chat h2,
+.prose-chat h3 {
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 1.2em;
+}
+.prose-chat h1 { font-size: 1.35em; }
+.prose-chat h2 { font-size: 1.2em; }
+.prose-chat h3 { font-size: 1.05em; }
+.prose-chat ul { list-style: disc; padding-left: 1.4em; }
+.prose-chat ol { list-style: decimal; padding-left: 1.4em; }
+.prose-chat li + li { margin-top: 0.25em; }
+.prose-chat a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.prose-chat blockquote { border-left: 3px solid var(--border); padding-left: 1em; color: var(--muted-foreground); }
+.prose-chat :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  padding: 0.1em 0.35em;
+}
+.prose-chat table { width: 100%; border-collapse: collapse; font-size: 0.925em; }
+.prose-chat th, .prose-chat td { border-bottom: 1px solid var(--border); padding: 0.5em 0.75em; text-align: left; }
+.prose-chat th { font-weight: 650; background: var(--muted); }
+.prose-chat td[align="right"], .prose-chat th[align="right"] { text-align: right; }
+.prose-chat hr { border-color: var(--border); }
+.prose-chat .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25em 0; }
+
+/* highlight.js tokens mapped onto our palette (no third-party theme) */
+.hljs { color: var(--foreground); }
+.hljs-comment, .hljs-quote { color: var(--muted-foreground); font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type { color: var(--primary); font-weight: 600; }
+.hljs-string, .hljs-attr, .hljs-symbol, .hljs-bullet, .hljs-addition { color: #7a4e00; }
+.dark .hljs-string, .dark .hljs-attr, .dark .hljs-symbol, .dark .hljs-bullet, .dark .hljs-addition { color: #f5c77a; }
+.hljs-number, .hljs-literal, .hljs-variable, .hljs-template-variable { color: #8a3ab9; }
+.dark .hljs-number, .dark .hljs-literal, .dark .hljs-variable, .dark .hljs-template-variable { color: #d2a8ff; }
+.hljs-title, .hljs-section, .hljs-function .hljs-title { color: #1f5fbf; }
+.dark .hljs-title, .dark .hljs-section, .dark .hljs-function .hljs-title { color: #8cc4ff; }
+.hljs-deletion, .hljs-meta { color: var(--destructive); }
+
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--primary);
+  border-radius: 2px;
+  animation: caret-blink 1s steps(2, start) infinite;
+}
+@keyframes caret-blink {
+  to { visibility: hidden; }
+}

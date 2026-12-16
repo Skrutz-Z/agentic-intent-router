@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
 from fastapi.testclient import TestClient
 
 from app.container import Container
@@ -7,11 +10,36 @@ from app.main import create_app
 from tests.conftest import R, U
 
 
-def test_pages_and_static(client: TestClient) -> None:
-    assert "Intent Router" in client.get("/").text
-    assert "Review queue" in client.get("/review").text
-    assert client.get("/static/app.js").status_code == 200
-    assert client.get("/docs").status_code == 200
+def test_spa_pages_served_from_build(offline: Container, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import app.main as main
+
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<!doctype html><title>Signalbox</title>", encoding="utf-8")
+    (tmp_path / "assets" / "app.js").write_text("console.log(1)", encoding="utf-8")
+    (tmp_path / "favicon.svg").write_text("<svg/>", encoding="utf-8")
+    (tmp_path / "theme-init.js").write_text("//", encoding="utf-8")
+    monkeypatch.setattr(main, "WEB_DIST", tmp_path)
+    with TestClient(create_app(offline, start_health_thread=False)) as c:
+        assert "Signalbox" in c.get("/").text and "Signalbox" in c.get("/review").text
+        assert c.get("/assets/app.js").status_code == 200
+        assert c.get("/favicon.svg").headers["content-type"].startswith("image/svg")
+        assert c.get("/theme-init.js").status_code == 200
+        assert c.get("/docs").status_code == 200
+
+
+def test_unbuilt_frontend_explains_itself(offline: Container, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import app.main as main
+
+    monkeypatch.setattr(main, "WEB_DIST", tmp_path / "missing")
+    with TestClient(create_app(offline, start_health_thread=False)) as c:
+        r = c.get("/")
+        assert r.status_code == 503 and "npm run build" in r.text
+        assert c.get("/favicon.svg").status_code == 404 and c.get("/theme-init.js").status_code == 404
+
+
+def test_me_reports_role(client: TestClient) -> None:
+    assert client.get("/api/me", headers=U).json()["role"] == "user"
+    assert client.get("/api/me", headers=R).json()["role"] == "reviewer"
 
 
 def test_security_headers(client: TestClient) -> None:

@@ -14,3 +14,9 @@ coverage.xml
 
 # /brag video build intermediates
 brag-output*/work/
+
+# v2 frontend build output (built by web/ or the Dockerfile)
+app/web_dist/
+web/node_modules/
+web/test-results/
+web/playwright-report/

@@ -228,6 +228,8 @@ def load_settings(config_path: str | Path | None = None, env_file: str | Path | 
         config.chat.trust_proxy_headers = str(env("TRUST_PROXY_HEADERS")).lower() in truthy
     if env("MAX_TOKENS_CAP"):
         config.chat.max_tokens_cap = max(16, int(str(env("MAX_TOKENS_CAP"))))
+    if env("DB_PATH"):
+        config.app.db_path = str(env("DB_PATH"))
     return Settings(
         config=config,
         user_keys=_parse_keys(env("USER_API_KEYS")),

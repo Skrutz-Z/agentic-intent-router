@@ -9,7 +9,7 @@ from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
@@ -23,8 +23,8 @@ from app.providers.secrets import install_log_scrubber
 from app.security import BodySizeLimitMiddleware, Principal, RateLimiter, SecurityHeadersMiddleware, authenticate, client_key
 
 log = logging.getLogger("intent_router")
-STATIC = Path(__file__).parent / "static"
-ALLOWED_ORIGINS = ["http://localhost:8000", "http://127.0.0.1:8000"]
+WEB_DIST = Path(__file__).parent / "web_dist"  # built by `npm run build` in web/ (or the Dockerfile)
+ALLOWED_ORIGINS = ["http://localhost:8000", "http://127.0.0.1:8000", "http://localhost:5173", "http://127.0.0.1:5173"]
 
 
 def create_app(container: Container | None = None, start_health_thread: bool = True) -> FastAPI:
@@ -77,20 +77,44 @@ def create_app(container: Container | None = None, start_health_thread: bool = T
     )
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=(container.settings if container else load_settings()).config.limits.max_body_bytes)
     app.add_middleware(SecurityHeadersMiddleware)
-    app.mount("/static", StaticFiles(directory=STATIC), name="static")
+    if (WEB_DIST / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")
 
     @app.exception_handler(InputRejected)
     async def _rejected(_: Request, exc: InputRejected) -> JSONResponse:
         return JSONResponse({"detail": exc.reason}, status_code=exc.status_code)
 
     # ---------------- pages
+    def spa() -> Response:
+        index = WEB_DIST / "index.html"
+        if not index.exists():
+            return HTMLResponse(
+                "<h1>Frontend not built</h1><p>Run <code>npm ci && npm run build</code> in <code>web/</code>, or use the Docker image.</p>",
+                status_code=503,
+            )
+        return FileResponse(index, headers={"Cache-Control": "no-cache"})
+
     @app.get("/", include_in_schema=False)
-    def index() -> FileResponse:
-        return FileResponse(STATIC / "index.html")
+    def index() -> Response:
+        return spa()
 
     @app.get("/review", include_in_schema=False)
-    def review_page() -> FileResponse:
-        return FileResponse(STATIC / "review.html")
+    def review_page() -> Response:
+        return spa()
+
+    @app.get("/favicon.svg", include_in_schema=False)
+    def favicon() -> Response:
+        f = WEB_DIST / "favicon.svg"
+        return FileResponse(f, media_type="image/svg+xml") if f.exists() else Response(status_code=404)
+
+    @app.get("/theme-init.js", include_in_schema=False)
+    def theme_init() -> Response:
+        f = WEB_DIST / "theme-init.js"
+        return FileResponse(f, media_type="text/javascript") if f.exists() else Response(status_code=404)
+
+    @app.get("/api/me", tags=["system"])
+    def me(p: Annotated[Principal, Depends(user)]) -> dict[str, str]:
+        return {"name": p.name, "role": p.role}
 
     # ---------------- public status
     @app.get("/api/status", tags=["system"])
