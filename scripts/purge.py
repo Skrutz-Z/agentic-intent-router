@@ -26,7 +26,8 @@ def purge(db: Database, days: int, dry_run: bool = False) -> dict[str, int]:
     tables = ["requests", "reviews", "labelled_examples", "outbox", "pending_clarifications"]
     with db.lock:
         for t in tables:
-            counts[t] = db.conn.execute(f"SELECT COUNT(*) FROM {t} WHERE ts < ?", (cutoff,)).fetchone()[0]  # noqa: S608  # nosec B608 - fixed table names
+            # Justified exception (bandit B608 / ruff S608): SQL identifiers come from a hard-coded list (fixed table names); values are bound parameters.
+            counts[t] = db.conn.execute(f"SELECT COUNT(*) FROM {t} WHERE ts < ?", (cutoff,)).fetchone()[0]  # noqa: S608  # nosec B608
         last = db.conn.execute("SELECT id, hash FROM audit_log WHERE ts < ? ORDER BY id DESC LIMIT 1", (cutoff,)).fetchone()
         counts["audit_log"] = db.conn.execute("SELECT COUNT(*) FROM audit_log WHERE ts < ?", (cutoff,)).fetchone()[0]
         if dry_run:
@@ -34,7 +35,8 @@ def purge(db: Database, days: int, dry_run: bool = False) -> dict[str, int]:
         db.conn.execute("BEGIN IMMEDIATE")
         try:
             for t in tables:
-                db.conn.execute(f"DELETE FROM {t} WHERE ts < ?", (cutoff,))  # noqa: S608  # nosec B608 - fixed table names
+                # Justified exception (bandit B608 / ruff S608): SQL identifiers come from a hard-coded list (fixed table names); values are bound parameters.
+                db.conn.execute(f"DELETE FROM {t} WHERE ts < ?", (cutoff,))  # noqa: S608  # nosec B608
             if last:
                 db.conn.execute("UPDATE audit_maintenance SET allow_delete = 1 WHERE id = 1")
                 db.conn.execute("DELETE FROM audit_log WHERE id <= ?", (last["id"],))

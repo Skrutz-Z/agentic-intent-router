@@ -1,0 +1,4 @@
+pip-audit 2.10.1 run on 2026-12-16T03:21Z against the full .venv (core + ML + dev; 116 packages)
+Vulnerability DB: PyPI Advisory / OSV (pip-audit default)
+
+No known vulnerabilities found

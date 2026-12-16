@@ -92,7 +92,8 @@ class AuditLog:
                 h = compute_hash(row, prev)
                 cols = ", ".join([*FIELDS, "prev_hash", "hash"])
                 marks = ", ".join(["?"] * (len(FIELDS) + 2))
-                self.db.conn.execute(f"INSERT INTO audit_log ({cols}) VALUES ({marks})", [row[k] for k in FIELDS] + [prev, h])  # noqa: S608  # nosec B608 - fixed column names
+                # Justified exception (bandit B608 / ruff S608): SQL identifiers come from a hard-coded list (fixed column names); values are bound parameters.
+                self.db.conn.execute(f"INSERT INTO audit_log ({cols}) VALUES ({marks})", [row[k] for k in FIELDS] + [prev, h])  # noqa: S608  # nosec B608
                 self.db.conn.execute("COMMIT")
             except Exception:
                 self.db.conn.execute("ROLLBACK")
