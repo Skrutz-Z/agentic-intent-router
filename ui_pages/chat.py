@@ -71,7 +71,7 @@ if not ss.chat:
     st.markdown(f"{conf.branding.tagline} I work out what you mean, ask at most one question, and hold actions for approval.")
     cols = st.columns(2)
     for i, (title, text) in enumerate(EXAMPLES):
-        with cols[i % 2].container(border=True):
+        with cols[i % 2].container(border=True, key=f"mbcard-ex{i}"):
             st.markdown(f"**{title}**")
             st.caption(text)
             st.button("Try it", key=f"ex{i}", on_click=queue, args=(text,))

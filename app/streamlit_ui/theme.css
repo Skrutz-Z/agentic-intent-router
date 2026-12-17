@@ -27,7 +27,7 @@
 }
 
 /* panel cards: bordered containers and chat messages */
-[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {
+[class*="st-key-mbcard"] {
   border-radius: 18px;
 }
 [data-testid="stChatMessage"] {
@@ -74,4 +74,70 @@
   color: #d3deeb;
   font-size: 0.75rem;
   opacity: 0.9;
+}
+
+/* ---- page background shows through: transparent header and composer dock */
+[data-testid="stHeader"] {
+  background: linear-gradient(180deg, rgba(7, 22, 41, 0.92) 55%, rgba(7, 22, 41, 0) 100%) !important;
+}
+[data-testid="stBottom"] > div {
+  background: rgb(7, 22, 41) !important;
+  box-shadow: 0 -28px 28px -4px rgb(7, 22, 41);
+}
+
+/* text on the open background gets a soft halo; cards get a dark glass panel (AA contrast) */
+[data-testid="stMainBlockContainer"] [data-testid="stMarkdownContainer"] {
+  text-shadow: 0 1px 14px rgba(7, 22, 41, 0.95), 0 0 2px rgba(7, 22, 41, 0.8);
+}
+[class*="st-key-mbcard"],
+[data-testid="stMetric"] {
+  background: rgba(8, 35, 64, 0.78);
+  backdrop-filter: blur(6px);
+}
+[class*="st-key-mbcard"] [data-testid="stMarkdownContainer"],
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] {
+  text-shadow: none;
+}
+
+/* ---- hero banner: full bleed to the content edges, edges feathered into the page */
+.stElementContainer:has(> iframe[title="st.iframe"]) {
+  width: auto !important;
+  max-width: none !important;
+  align-self: stretch;
+  margin-left: calc(-1 * var(--mb-bleed, 1rem)) !important;
+  margin-right: calc(-1 * var(--mb-bleed, 1rem)) !important;
+}
+@media (min-width: 736px) {
+  .stElementContainer:has(> iframe[title="st.iframe"]) {
+    --mb-bleed: 5rem;
+  }
+}
+iframe[title="st.iframe"] {
+  width: 100% !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 max(6%, 40px), #000 min(94%, calc(100% - 40px)), transparent 100%),
+    linear-gradient(180deg, transparent 0, #000 12%, #000 74%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 max(6%, 40px), #000 min(94%, calc(100% - 40px)), transparent 100%),
+    linear-gradient(180deg, transparent 0, #000 12%, #000 74%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* ---- sidebar logo: the official file has generous padding, so give it real height; the
+   lighten blend drops its #002242 field into the sidebar navy (file itself is untouched) */
+img[data-testid="stSidebarLogo"] {
+  height: 84px !important;
+  width: auto !important;
+  max-width: 100% !important;
+  mix-blend-mode: lighten;
+}
+/* collapsed sidebar (mobile): the logo floats over the page where the blend has nothing to mix
+   with, so show its navy field as a deliberate rounded badge instead */
+img[data-testid="stSidebarLogo"],
+img[data-testid="stHeaderLogo"] {
+  border-radius: 8px;
+}
+[data-testid="stSidebarHeader"] {
+  height: auto !important;
+  min-height: 84px;
+  margin-bottom: 0.25rem;
 }

@@ -2,10 +2,10 @@
 @import "@fontsource-variable/anek-latin/wght.css";
 @import "../tokens.css";
 html, body { margin: 0; height: 100%; background: var(--mb-navy-900); overflow: hidden; }
-.hero { position: relative; height: 100%; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, #0d3157, #082340 45%, #030b16); }
+.hero { position: relative; height: 100%; border-radius: 0; overflow: hidden; background: linear-gradient(180deg, #0d3157, #082340 45%, #030b16); }
 #ribbons { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,22,41,.86) 0%, rgba(7,22,41,.55) 45%, rgba(7,22,41,.05) 100%); }
-.copy { position: absolute; left: clamp(20px, 4vw, 48px); bottom: 34px; color: #fff; font-family: "Anek Latin Variable", sans-serif; }
+.scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,22,41,.70) 0%, rgba(7,22,41,.35) 40%, rgba(7,22,41,0) 70%); }
+.copy { position: absolute; left: calc(6% + clamp(16px, 3vw, 40px)); bottom: 44px; color: #fff; font-family: "Anek Latin Variable", sans-serif; }
 .kicker { margin: 0 0 6px; color: var(--mb-blue-l); font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
 h1 { margin: 0; font-family: "Instrument Serif", serif; font-weight: 400; font-size: clamp(44px, 7vw, 76px); line-height: 1; letter-spacing: -.01em; }
 .rule { display: block; width: 96px; height: 3px; margin-top: 16px; border-radius: 999px; background: var(--mb-accent-gradient); }

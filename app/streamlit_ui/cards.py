@@ -36,7 +36,7 @@ def approval_card(review_id: int, key: str, show_request: bool = False) -> None:
         return
     p = r["proposed"]
     injection = "injection_suspected" in r["reasons"]
-    with st.container(border=True):
+    with st.container(border=True, key=f"mbcard-{key}"):
         badges = " ".join(f":{'red' if x == 'injection_suspected' else 'orange'}-badge[{REASON.get(x, x)}]" for x in r["reasons"])
         title = "Held for security review" if injection else "Waiting for approval"
         st.markdown(f"**{title}** · #{review_id} {badges}")

@@ -61,13 +61,14 @@ def _esc(s: str) -> str:
 
 
 def inject_css(background: bool) -> None:
-    """Theme CSS once per run, plus the still ribbon background (with a navy scrim for AA contrast)."""
+    """Theme CSS once per run, plus the still ribbon background (light navy scrim; text gets its own panels)."""
     css = CSS.read_text(encoding="utf-8")
     if background and (STATIC / "ribbon-bg@1x.webp").exists():
         css += (
             '\n[data-testid="stApp"]{background:'
-            "linear-gradient(180deg, rgba(7,22,41,.72) 0%, rgba(7,22,41,.86) 60%, rgba(7,22,41,.94) 100%),"
-            'image-set(url("/app/static/ribbon-bg@1x.webp") 1x, url("/app/static/ribbon-bg@2x.webp") 2x) center / cover fixed no-repeat,'
+            # light scrim so the ribbons read across the page; text sits on its own darker panels (theme.css)
+            "linear-gradient(180deg, rgba(7,22,41,.50) 0%, rgba(7,22,41,.28) 45%, rgba(7,22,41,.42) 100%),"
+            'image-set(url("/app/static/ribbon-bg@1x.webp") 1x, url("/app/static/ribbon-bg@2x.webp") 2x) center bottom / cover fixed no-repeat,'
             "#071629;}"
         )
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)  # our own static stylesheet
