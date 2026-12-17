@@ -1,11 +1,24 @@
+# virtual environments (all of them)
 .venv/
+.venv-*/
+venv/
+env/
+ENV/
 __pycache__/
 *.pyc
 .env
+.env.*
+!.env.example
+# Streamlit secrets: never commit (REVIEWER_PASSCODE lives here)
+.streamlit/secrets.toml
 .cache/
 models/
 data/*.db
 data/*.db-*
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
 .pytest_cache/
 .ruff_cache/
 .coverage
@@ -20,3 +33,6 @@ app/web_dist/
 web/node_modules/
 web/test-results/
 web/playwright-report/
+
+# scratch files
+*.tmp.mjs

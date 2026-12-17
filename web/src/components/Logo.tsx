@@ -28,7 +28,7 @@ export function Logo({ brand, className, showProduct = true, onNavy = false }: {
   return (
     <span className={cn("inline-flex min-w-0 items-center gap-3", className)}>
       {src ? (
-        <img src={src} alt={brand.logo_alt} className="h-auto w-[140px] shrink-0 md:w-[clamp(150px,12vw,188px)]" />
+        <img src={src} alt={brand.logo_alt} className="mb-logo h-[60px] w-auto max-w-[188px] shrink-0 md:h-[72px]" />
       ) : (
         <span className="shrink-0 text-[1.35rem] font-semibold leading-none tracking-tight md:text-[1.5rem]" aria-label={brand.logo_alt}>
           {brand.name}

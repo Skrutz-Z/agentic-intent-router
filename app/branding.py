@@ -26,3 +26,15 @@ def logos() -> dict[str, str | None]:
         return next((n for n in names if brand_path(n)), None)
 
     return {"dark": pick("logo.svg", "logo.png"), "light": pick("logo-light.svg", "logo-light.png"), "icon": pick("icon.svg", "icon.png")}
+
+
+def brand_media_type(path: Path, declared: str) -> str:
+    """The real image type: supplied files are used as-is, so a JPEG saved as logo.png is served as JPEG."""
+    head = path.read_bytes()[:12]
+    if head.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if head.startswith(b"\x89PNG"):
+        return "image/png"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "image/webp"
+    return declared

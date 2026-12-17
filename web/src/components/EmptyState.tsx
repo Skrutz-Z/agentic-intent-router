@@ -13,7 +13,7 @@ export function EmptyState({ needsSetup, onPick, onSetup }: { needsSetup: boolea
   const brand = useBrand();
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-8">
-      <div className="mb-8 text-center animate-in fade-in-0 slide-in-from-bottom-2 duration-300">
+      <div className="mb-copy-halo mb-8 text-center animate-in fade-in-0 slide-in-from-bottom-2 duration-300">
         <p className="mb-kicker">{brand.product}</p>
         <h1 className="mb-serif mt-3 text-[2.6rem] leading-[1.05] sm:text-6xl">What can I route for you?</h1>
         <span className="mb-rule mx-auto mt-5 w-24" />

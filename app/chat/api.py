@@ -1,7 +1,6 @@
 """HTTP endpoints for the v2 chat: public config, model listing, key test and the streaming chat."""
 
 import ipaddress
-import time
 from collections.abc import AsyncIterator, Callable
 from typing import Annotated, Any
 
@@ -10,10 +9,10 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from app.branding import logos
+from app.chat import service
 from app.chat.models import ChatRequest, ModelsRequest, TestKeyRequest
 from app.chat.orchestrator import ChatOrchestrator, sse
-from app.providers import ErrorKind, LLMProvider, ProviderError, build_provider, enabled_specs
-from app.providers.base import ChatMessage
+from app.providers import ErrorKind, LLMProvider, ProviderError, enabled_specs
 from app.providers.secrets import secret_scope
 from app.security import Principal
 
@@ -50,19 +49,7 @@ def register_chat_routes(app: FastAPI, get_c: Callable[[], Any], user: Callable[
         raise HTTPException(400, "Provider keys must be sent over HTTPS.")
 
     def provider_for(provider_id: str, key: str | None, base_url: str | None) -> LLMProvider:
-        conf = cfg()
-        p = conf.providers
-        return build_provider(
-            provider_id,
-            key,
-            base_url=base_url,
-            enabled=p.enabled,
-            mock_enabled=p.enable_mock_provider,
-            allow_private=p.allow_private_endpoints,
-            ollama_base_url=get_c().settings.ollama_base_url,
-            timeout_s=p.timeout_s,
-            app_name=f"{conf.branding.name} {conf.branding.product}",  # ASCII-only: it becomes an HTTP header
-        )
+        return service.provider_for(get_c(), provider_id, key, base_url)
 
     # ---------------------------------------------------------------- public config for the UI
     @app.get("/api/config", tags=["chat"])
@@ -92,20 +79,10 @@ def register_chat_routes(app: FastAPI, get_c: Callable[[], Any], user: Callable[
     ) -> dict[str, Any]:
         if x_provider_key:
             require_secure(request)
-        with secret_scope(x_provider_key):
-            try:
-                prov = provider_for(provider_id, x_provider_key, body.base_url)
-                models = await anyio.to_thread.run_sync(prov.list_models)
-                source = "provider"
-            except ProviderError as exc:
-                curated = cfg().providers.curated_models.get(provider_id, [])
-                if exc.kind in (ErrorKind.NOT_FOUND, ErrorKind.BAD_REQUEST) and curated:
-                    return {"models": [{"id": m, "label": m} for m in curated], "source": "curated", "warning": exc.user_message}
-                raise HTTPException(_status(exc), exc.to_dict()) from None
-        for m in models:
-            if m.input_price is not None or m.output_price is not None:
-                model_prices[m.id] = (m.input_price, m.output_price)
-        return {"models": [m.to_dict() for m in models], "source": source}
+        try:
+            return await anyio.to_thread.run_sync(service.list_models, get_c(), provider_id, x_provider_key, body.base_url, model_prices)
+        except ProviderError as exc:
+            raise HTTPException(_status(exc), exc.to_dict()) from None
 
     # ---------------------------------------------------------------- validate a key
     @app.post("/api/providers/{provider_id}/test", tags=["chat"])
@@ -118,21 +95,7 @@ def register_chat_routes(app: FastAPI, get_c: Callable[[], Any], user: Callable[
     ) -> dict[str, Any]:
         if x_provider_key:
             require_secure(request)
-        t0 = time.perf_counter()
-        with secret_scope(x_provider_key):
-            try:
-                prov = provider_for(provider_id, x_provider_key, body.base_url)
-                try:
-                    info = await anyio.to_thread.run_sync(prov.test_key)
-                except ProviderError as exc:
-                    # endpoints without a model list: fall back to a one-token chat call when a model is known
-                    if exc.kind not in (ErrorKind.NOT_FOUND, ErrorKind.BAD_REQUEST) or not body.model:
-                        raise
-                    await anyio.to_thread.run_sync(lambda: prov.chat([ChatMessage("user", "ping")], body.model or "", 1))
-                    info = {"ok": True, "models": None}
-            except ProviderError as exc:
-                return {"ok": False, "error": exc.to_dict(), "latency_ms": round((time.perf_counter() - t0) * 1000)}
-        return {**info, "latency_ms": round((time.perf_counter() - t0) * 1000)}
+        return await anyio.to_thread.run_sync(service.test_key, get_c(), provider_id, x_provider_key, body.base_url, body.model)
 
     # ---------------------------------------------------------------- streaming chat
     @app.post("/api/chat", tags=["chat"])

@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Momentuum blue | Enterprise AI and Forward Deployed AI Engineering | Coforge</title>
+<meta name="description" content="Enterprise AI, Delivered. We deliver outcomes that fill the gap between AI ambition and AI outcomes.">
+<meta name="robots" content="noindex"><!-- remove at production -->
+<meta name="theme-color" content="#071629">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Momentuum blue">
+<meta property="og:title" content="Momentuum blue | Enterprise AI, Delivered">
+<meta property="og:description" content="We deliver outcomes that fill the gap between AI ambition and AI outcomes.">
+<!-- TODO (production): og:image and og:url need absolute URLs on the production domain -->
+<meta property="og:image" content="../shared/ribbon-navy.jpg">
+<meta property="og:image:alt" content="Orange and purple glass ribbons flowing across deep navy">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../shared/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../shared/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<style>
+@font-face{font-family:"Anek Latin";src:url(../shared/anek-latin.woff2) format("woff2");font-weight:100 800;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(../shared/instrument-serif.woff2) format("woff2");font-weight:400;font-display:swap}
+
+:root{
+  --navy-900:#071629; --navy-800:#082340; --navy-700:#0a2745; --navy-600:#123457;
+  --orange:#ed7134; --orange-l:#f0a27d; --purple:#a76ad0; --purple-l:#c99be8;
+  --ui:#2470b0; --ui-hover:#1c58c5; --blue-m:#3b91ce; --blue-l:#6ca9df; --sky:#72d7f6; --focus:#ffb800;
+  --text:#fff; --soft:#d3deeb;
+  --sans:"Anek Latin",Arial,sans-serif; --serif:"Instrument Serif",Georgia,serif;
+  --gut:clamp(20px,4vw,64px); --bar:76px;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--navy-900);color:var(--text);font-family:var(--sans);-webkit-text-size-adjust:100%;scroll-padding:calc(var(--bar) + 16px) 0 110px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{font-size:1.125rem;line-height:1.5;overflow-x:clip;min-height:100vh;background:var(--navy-900)}
+a{color:inherit}
+img{max-width:100%}
+h1,h2,h3,p{font-weight:400}
+h1,h2,h3,.big,.line{font-family:var(--serif);line-height:.92;letter-spacing:-.02em;text-wrap:balance}
+:focus-visible{outline:3px solid var(--focus);outline-offset:4px;border-radius:4px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+.button{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:52px;padding:.2rem 1.7rem 0;border-radius:99px;
+  background:var(--ui);color:#fff;font:600 1.0625rem/1 var(--sans);text-decoration:none;border:1px solid var(--ui);cursor:pointer;transition:background .25s,border-color .25s}
+.button:hover{background:var(--ui-hover);border-color:var(--ui-hover)}
+.button:focus-visible{border-radius:99px}
+.button.ghost{background:rgba(7,22,41,.55);border-color:rgba(211,222,235,.55)}
+.button.ghost:hover{background:var(--navy-600);border-color:#fff}
+
+.skip{position:fixed;z-index:80;left:var(--gut);top:-80px;background:#fff;color:var(--navy-900);padding:.7rem 1.1rem;border-radius:8px;font-weight:600}
+.skip:focus{top:14px}
+
+/* ---------- stage ---------- */
+#stage{position:fixed;inset:0;z-index:0;background:radial-gradient(120% 90% at 50% 0,var(--navy-700),var(--navy-900) 70%)}
+#stage canvas{display:block;position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;transition:opacity 1.6s ease}
+#stage.on canvas{opacity:1}
+.no3d #stage{background:linear-gradient(180deg,rgba(7,22,41,.35),rgba(7,22,41,.78)),url(../shared/ribbon-navy.jpg) center bottom/cover no-repeat,var(--navy-900)}
+.static #stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,22,41,.62),rgba(7,22,41,.3) 60%,rgba(7,22,41,.42))}
+.static #stage canvas{transition:none}
+
+/* ---------- header: progress ruler, labels, bar ---------- */
+.ruler{position:fixed;z-index:56;inset:0 0 auto;height:6px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(211,222,235,.2) 0 1px,transparent 1px calc(100%/96)) 0 0/100% 4px no-repeat}
+.ruler i{position:absolute;left:0;top:0;width:100%;height:1.5px;transform-origin:0 0;transform:scaleX(0);background:linear-gradient(90deg,var(--orange),var(--purple-l))}
+.marks{position:fixed;z-index:55;inset:0 0 auto;display:grid;grid-template-columns:2fr repeat(6,1fr);list-style:none;padding:0;opacity:0;pointer-events:none;transition:opacity .45s}
+.marks li{border-left:1px solid rgba(211,222,235,.22);padding-top:6px;min-width:0}
+.marks li:first-child{border-color:transparent}
+.marks a{display:block;padding:.2rem .65rem .4rem;font-size:.75rem;line-height:1.2;color:rgba(211,222,235,.8);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
+.marks li:first-child a{padding-left:var(--gut)}
+.marks a:hover,.marks .cur a{color:#fff}
+.hide-bar .marks{opacity:1;pointer-events:auto}
+
+.bar{position:fixed;z-index:50;inset:0 0 auto;height:var(--bar);display:flex;align-items:center;gap:clamp(16px,2.2vw,36px);padding:6px var(--gut) 0;
+  background:linear-gradient(rgba(7,22,41,.9),rgba(7,22,41,.62) 65%,rgba(7,22,41,0));transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .4s}
+.hide-bar .bar{transform:translateY(-105%);opacity:0}
+.logo{display:block;flex:none}
+.logo img{display:block;width:clamp(150px,12vw,188px);height:auto}
+.bar>nav{margin-left:auto}
+.nav{display:flex;gap:clamp(14px,2vw,30px);list-style:none;padding:0}
+.nav a{display:inline-block;padding:.55rem 0 .4rem;font-size:.98rem;color:var(--soft);text-decoration:none;border-bottom:1px solid transparent;transition:color .25s,border-color .25s}
+.nav a:hover{color:#fff}
+.nav a[aria-current]{color:#fff;border-color:var(--blue-l)}
+.bar .button{min-height:44px;padding:.15rem 1.3rem 0;font-size:1rem}
+.menu-btn{display:none;margin-left:auto;align-items:center;gap:.6rem;min-height:44px;padding:.15rem 1.1rem 0;border-radius:99px;border:1px solid rgba(211,222,235,.5);background:rgba(7,22,41,.5);color:#fff;font:600 1rem/1 var(--sans);cursor:pointer}
+.menu-btn i{position:relative;width:16px;height:1.5px;background:currentColor;margin-top:-3px}
+.menu-btn i::after{content:"";position:absolute;left:0;top:6px;width:16px;height:1.5px;background:currentColor}
+.menu{position:fixed;z-index:70;inset:0;padding:calc(var(--bar) + 24px) var(--gut) 40px;background:rgba(7,22,41,.97);display:flex;flex-direction:column;gap:2rem;overflow:auto}
+.menu[hidden]{display:none}
+.menu ul{list-style:none;padding:0;display:grid;gap:.4rem}
+.menu ul a{display:block;padding:.35rem 0;font:400 2.4rem/1.05 var(--serif);text-decoration:none}
+.menu .close{position:absolute;top:16px;right:var(--gut)}
+.menu .button{align-self:flex-start}
+
+.cta{position:fixed;z-index:40;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;box-shadow:0 10px 34px rgba(7,22,41,.55)}
+
+/* ---------- loader + scroll cue ---------- */
+#load{display:none}
+.cine #load{display:block;position:fixed;inset:0;z-index:20;pointer-events:none;transition:opacity .8s}
+#load output{position:absolute;right:var(--gut);bottom:calc(var(--gut) + 64px);font:400 clamp(6rem,19vw,19rem)/.72 var(--serif);letter-spacing:-.05em;color:rgba(255,255,255,.9);font-variant-numeric:tabular-nums}
+#load.done{opacity:0}
+.cue{position:fixed;z-index:30;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,8px);display:flex;flex-direction:column;align-items:center;gap:.7rem;
+  font-size:.875rem;letter-spacing:.06em;color:var(--soft);opacity:0;pointer-events:none;transition:opacity .8s,transform .8s}
+.cue i{display:block;width:1px;height:38px;background:linear-gradient(rgba(211,222,235,0),rgba(211,222,235,.9));transform-origin:50% 0;animation:cue 2.4s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes cue{0%{transform:scaleY(0);opacity:1}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+.cue-on .cue{opacity:1;transform:translate(-50%,0)}
+.static .cue{display:none}
+
+/* ---------- story: plain stacked document first (no JS / reduced motion) ---------- */
+main{position:relative;z-index:10}
+.beat{padding:14vh var(--gut);max-width:1280px;margin-inline:auto}
+.beat:first-child{padding-top:calc(var(--bar) + 16vh)}
+.big{font-size:clamp(3.5rem,11vw,9rem)}
+.big span{display:inline-block}
+.line{font-size:clamp(2.6rem,6.4vw,6.2rem);line-height:.96}
+.title{font-size:clamp(3.6rem,10vw,10.5rem);line-height:.86;letter-spacing:-.03em}
+.title span{display:block}
+.note{max-width:30rem;margin-top:1.6rem;color:var(--soft);font-size:clamp(1.0625rem,1.35vw,1.3rem)}
+.note strong{display:block;color:#fff;font-weight:650;font-size:1.15em}
+.eyebrow{margin-bottom:1rem;color:#fff;font-size:clamp(1rem,1.2vw,1.2rem);font-weight:600}
+.acts{margin-top:1.6rem;display:flex;flex-wrap:wrap;gap:.8rem}
+
+/* ---------- cinematic ---------- */
+.cine .story .beat{padding:0;max-width:none;height:var(--len)}
+.cine .in{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5}
+.cine .in.live{opacity:1}
+.cine .in.live a{pointer-events:auto}
+.cine .in>*{position:absolute}
+.cine .in>.big,.cine .in>.line{z-index:2}
+.cine .big{inset:0;font-size:clamp(4rem,15.5vw,17.5rem);letter-spacing:-.035em}
+.cine .big span{position:absolute;white-space:nowrap;will-change:transform,opacity;text-shadow:0 0 .09em rgba(7,22,41,.6),0 0 .3em rgba(7,22,41,.6)}
+.cine .line{inset:0;font-size:clamp(3rem,7.4vw,8rem);line-height:.92}
+.cine .line span{position:absolute;text-shadow:0 0 .12em rgba(7,22,41,.6),0 0 .5em rgba(7,22,41,.7)}
+.cine .note,.cine .eyebrow,.cine .tblock{margin:0;will-change:transform,opacity}
+.cine .note::before{content:"";position:absolute;z-index:-1;inset:-3.5rem -5rem;background:radial-gradient(closest-side,rgba(7,22,41,.82),rgba(7,22,41,.55) 55%,transparent)}
+.cine .tblock{left:var(--gut);top:calc(var(--bar) + 9vh);width:min(92vw,62rem)}
+.cine .tblock .title{text-shadow:0 0 .1em rgba(7,22,41,.55),0 0 .35em rgba(7,22,41,.55)}
+.cine .tblock .note{position:relative;max-width:27rem}
+.cine .tblock .note::before{inset:-2.5rem -4rem}
+
+/* desktop placement: the words flank the object */
+.cine .tl{left:var(--gut);top:20vh} .cine .tr{right:var(--gut);top:20vh}
+.cine .br{right:var(--gut);bottom:17vh}
+.cine .under-am{right:calc(var(--gut) + .4rem);bottom:12.5vh}
+.cine .ml{left:var(--gut);top:50%;margin-top:-.55em} .cine .mr{right:var(--gut);top:50%;margin-top:-.55em}
+.cine .nbl{left:var(--gut);bottom:14vh}
+.cine .nc{left:50%;bottom:15vh;width:min(38rem,86vw);margin-left:calc(min(38rem,86vw)/-2);text-align:center;max-width:none}
+.cine .pod-eye{left:calc(var(--gut) + .3rem);top:calc(20vh - 2.4rem)}
+.cine .lead-l{left:var(--gut);top:calc(50% - 13vw)} .cine .under-l{left:calc(var(--gut) + .4rem);top:calc(50% + 2.5vw)}
+.cine .lead-r{right:var(--gut);top:calc(50% - 13vw)} .cine .under-r{right:var(--gut);top:calc(50% + 2.5vw);text-align:right}
+.cine .ringed{font-size:min(15.5vh,9.6vw)}
+.cine .ringed span{left:50%;translate:-50% 0}
+.cine .ring1{top:50%;margin-top:-.98em} .cine .ring2{top:50%;margin-top:-.2em}
+.cine .under-ring{left:50%;top:calc(50% + min(12vh,8vw));width:20rem;margin-left:-10rem;text-align:center}
+.cine .under-ring::before{display:none}
+.cine .fin{left:var(--gut);bottom:14vh;max-width:24rem}
+
+/* ---------- sections: the live site, over the continuing world ---------- */
+.sec{position:relative;z-index:10;overflow-x:clip;padding:clamp(110px,17vh,190px) var(--gut) clamp(80px,12vh,140px)}
+.wrap{max-width:1280px;margin-inline:auto}
+.kicker{display:block;margin-bottom:1.1rem;font:600 .9375rem/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--blue-l)}
+.h2{font-size:clamp(2.8rem,5.6vw,5.8rem);max-width:13em}
+.lede{max-width:36rem;margin-top:1.5rem;color:var(--soft);font-size:clamp(1.125rem,1.4vw,1.375rem)}
+.head{position:relative;max-width:52rem}
+.head::before{content:"";position:absolute;z-index:-1;inset:-5rem -7rem;background:radial-gradient(closest-side,rgba(7,22,41,.9),rgba(7,22,41,.7) 55%,transparent)}
+.panel{position:relative;background:rgba(8,35,64,.8);border:1px solid rgba(211,222,235,.14);border-radius:18px;padding:clamp(24px,2.3vw,36px)}
+.panel h3{font-size:clamp(2rem,2.8vw,2.9rem)}
+.panel p{margin-top:.9rem;color:var(--soft)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.8vw,28px);margin-top:clamp(48px,7vh,80px)}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.seen{opacity:1;transform:none}
+.static .reveal,.no-io .reveal{opacity:1;transform:none}
+
+#what-we-offer{min-height:100vh}
+#covenants .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,96px);align-items:start}
+#covenants .head{position:sticky;top:calc(var(--bar) + 6vh)}
+.cov{list-style:none;padding:0;display:grid;gap:14px}
+.cov li{display:grid;grid-template-columns:4.2rem 1fr;gap:.4rem 1rem;align-items:baseline}
+.cov .n{font:400 2.6rem/1 var(--serif);color:var(--orange-l)}
+.cov h3{font-size:clamp(1.9rem,2.5vw,2.6rem)}
+.cov p{grid-column:2;margin-top:.2rem}
+
+.pov{font:400 clamp(2.1rem,3.9vw,4.1rem)/1.04 var(--serif);letter-spacing:-.015em;max-width:21em;margin-top:.4rem;text-wrap:balance}
+.pillar .kicker{margin-bottom:.9rem}
+.pillar h3{font-size:clamp(1.9rem,2.4vw,2.5rem)}
+
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.8vw,28px);list-style:none;padding:0;margin-top:clamp(48px,7vh,80px)}
+.post{display:flex;flex-direction:column;transition:border-color .3s,background .3s}
+.post:hover{border-color:rgba(211,222,235,.4);background:rgba(10,39,69,.9)}
+.post .meta{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;color:var(--blue-l);font-weight:600}
+.post .meta time{color:var(--soft);font-weight:400}
+.post h3{margin-top:1.1rem;font-size:clamp(1.65rem,2vw,2.1rem);line-height:1}
+.post p{flex:1;font-size:1rem}
+.more{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.4rem;font-weight:600;color:#fff;text-underline-offset:.3em;text-decoration-color:var(--blue-l)}
+.more::after{content:"→";transition:transform .3s}
+.more:hover::after{transform:translateX(4px)}
+.all{margin-top:2.4rem;text-align:right}
+
+.role .tag{font:400 clamp(2.6rem,3.6vw,3.8rem)/.9 var(--serif)}
+.role strong{display:block;margin-top:1.2rem;font-weight:650;font-size:1.2rem}
+.role p{margin-top:.5rem}
+.role::after{content:"";position:absolute;left:clamp(24px,2.3vw,36px);right:clamp(24px,2.3vw,36px);top:0;height:2px;border-radius:2px;background:var(--c);opacity:.85}
+.role:nth-child(1){--c:var(--orange)} .role:nth-child(2){--c:#fff} .role:nth-child(3){--c:var(--purple-l)}
+
+#engage{min-height:88vh;display:flex;align-items:center;text-align:center}
+#engage .head{margin-inline:auto}
+#engage .head::before{inset:-6rem -8rem}
+#engage .h2{margin-inline:auto;font-size:clamp(3.6rem,9vw,9.5rem)}
+#engage .lede{margin-inline:auto}
+#engage .acts{justify-content:center;margin-top:2.2rem}
+
+.foot{position:relative;z-index:10;padding:48px var(--gut) calc(104px + env(safe-area-inset-bottom));border-top:1px solid rgba(211,222,235,.14);background:rgba(7,22,41,.92)}
+.foot .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:1.4rem 2.4rem;font-size:.9375rem;color:var(--soft)}
+.foot img{width:150px;height:auto;display:block}
+.foot p{margin-right:auto}
+.foot a{text-underline-offset:.25em}
+
+/* ---------- reduced motion: a calm, complete document ---------- */
+.static .story{padding-bottom:4vh}
+.static .story .beat .note::before{display:none}
+.static .beat .big span,.static .beat .line span{display:block}
+.static .ringed span{display:inline}
+
+@media (max-width:1023px){
+  .nav,.bar>.button{display:none}
+  .menu-btn{display:inline-flex}
+  .grid3,.posts{grid-template-columns:minmax(0,1fr)}
+  #covenants .wrap{grid-template-columns:minmax(0,1fr)}
+  #covenants .head{position:relative;top:auto}
+}
+@media (min-width:768px) and (max-width:1023px){.grid3,.posts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:767px){
+  :root{--bar:64px}
+  .marks{display:block}
+  .marks li{display:none;border:0}
+  .marks li.cur{display:block}
+  .marks li a,.marks li:first-child a{padding-left:var(--gut)}
+  .logo img{width:140px}
+  #load output{right:auto;left:var(--gut);bottom:calc(var(--gut) + 80px);font-size:34vw}
+  .cine .big{font-size:24vw}
+  .cine .line{font-size:12.4vw}
+  .cine .tblock{top:calc(var(--bar) + 6vh)}
+  .cine .title{font-size:16.4vw}
+  .cine .tl,.cine .ml{top:15vh;margin:0}
+  .cine .mr{top:auto;bottom:29vh;margin:0}
+  .cine .under-am{right:auto;left:var(--gut);bottom:calc(24vh - 2.4rem)}
+  .cine .br{bottom:24vh}
+  .cine .pod-eye{left:var(--gut);top:calc(15vh - 2.2rem)}
+  .cine .nbl,.cine .nc,.cine .fin{left:var(--gut);right:var(--gut);bottom:104px;width:auto;margin:0;max-width:none;text-align:left}
+  .cine .lead-l,.cine .lead-r{left:var(--gut);right:auto;top:auto;bottom:calc(104px + 5.2rem)}
+  .cine .under-l,.cine .under-r{left:var(--gut);right:var(--gut);top:auto;bottom:104px;text-align:left}
+  .cine .big.long{font-size:19.5vw}
+  .cine .ringed{font-size:16.5vw}
+  .cine .ring1{margin-top:-1.3em} .cine .ring2{margin-top:-.52em}
+  .cine .under-ring{top:calc(50% + 8.5vw);width:8.4rem;margin-left:-4.2rem;line-height:1.3}
+  .cine .deliv .br{bottom:calc(104px + 9.6rem)}
+  .cine .note::before{inset:-2rem -2rem -8rem}
+  .cine .under-ring::before{display:none}
+  .head::before{inset:-3rem -2rem}
+  .cov li{grid-template-columns:3rem 1fr}
+  .cov .n{font-size:2rem}
+  .all{text-align:left}
+  .foot .wrap{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.reveal{transition:none}.bar{transition:none}}
+</style>
+<script>
+/* Cinematic only when JS runs and motion is welcome; otherwise the page is a plain, readable document. */
+(function(){var d=document.documentElement,q=matchMedia('(prefers-reduced-motion: reduce)');
+d.className=q.matches?'static':'cine';q.addEventListener('change',function(){location.reload()})})();
+</script>
+<script type="importmap">
+{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+"three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+"three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to main content</a>
+<div id="stage" aria-hidden="true"></div>
+
+<header class="site" id="site">
+  <div class="ruler" aria-hidden="true"><i id="fill"></i></div>
+  <ol class="marks" aria-hidden="true">
+    <li class="cur"><a tabindex="-1" href="#top">Enterprise AI, Delivered</a></li><li><a tabindex="-1" href="#what-we-offer">What we offer</a></li><li><a tabindex="-1" href="#covenants">Covenants</a></li><li><a tabindex="-1" href="#point-of-view">Point of view</a></li><li><a tabindex="-1" href="#thought-leadership">Thought Leadership</a></li><li><a tabindex="-1" href="#fde-pod">FDE pod</a></li><li><a tabindex="-1" href="#engage">Let’s engage</a></li>
+  </ol>
+  <div class="bar">
+    <a class="logo" href="#top"><img src="../shared/logo.png" width="1232" height="248" alt="Momentuum blue, a Coforge Company"></a>
+    <nav aria-label="Main"><ul class="nav">
+      <li><a href="#what-we-offer">What we offer</a></li><li><a href="#covenants">Covenants</a></li><li><a href="#point-of-view">Point of view</a></li><li><a href="#thought-leadership">Thought Leadership</a></li><li><a href="#fde-pod">FDE pod</a></li>
+    </ul></nav>
+    <!-- TODO (production): the HubSpot contact form gets wired in here; until then this links to the live contact section. -->
+    <a class="button" href="https://www.momentuumblue.si/#engage">Talk to an expert</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i>Menu</button>
+  </div>
+  <div class="menu" id="menu" hidden>
+    <button class="menu-btn close" type="button">Close</button>
+    <nav aria-label="Main"><ul>
+      <li><a href="#what-we-offer">What we offer</a></li><li><a href="#covenants">Covenants</a></li><li><a href="#point-of-view">Point of view</a></li><li><a href="#thought-leadership">Thought Leadership</a></li><li><a href="#fde-pod">FDE pod</a></li>
+    </ul></nav>
+    <a class="button" href="https://www.momentuumblue.si/#engage">Talk to an expert</a>
+  </div>
+</header>
+
+<div id="load" aria-hidden="true"><output id="count">0</output></div>
+<div class="cue" aria-hidden="true">Scroll to begin<i></i></div>
+
+<main id="main-content" tabindex="-1">
+<div class="story" id="story">
+  <!-- data-a = "x,y" offset (vw,vh) each element travels in from. Copy is verbatim from momentuumblue.si -->
+  <section class="beat" id="top" style="--len:150vh" aria-labelledby="h1"><div class="in live">
+    <div class="tblock" data-a="0,5">
+      <p class="eyebrow">Forward Deployed AI Engineering</p>
+      <h1 class="title" id="h1"><span>Enterprise AI,</span> <span>Delivered</span></h1>
+      <p class="note">We deliver outcomes that fill the gap between AI ambition and AI outcomes.</p>
+    </div>
+  </div></section>
+
+  <section class="beat" style="--len:170vh"><div class="in">
+    <h2 class="big"><span class="tl" data-a="-12,0">AI</span> <span class="br" data-a="14,0">Ambition</span></h2>
+    <p class="note under-am" data-a="6,0">Pilots, decks, roadmaps</p>
+  </div></section>
+
+  <section class="beat" style="--len:190vh"><div class="in">
+    <h2 class="big"><span class="ml" data-a="10,0">The</span> <span class="mr" data-a="-10,0">gap</span></h2>
+    <p class="note nc" data-a="0,7">Where most enterprise AI stalls - between a promising proof of concept and a system running in production. This is where we work.</p>
+  </div></section>
+
+  <section class="beat" style="--len:170vh"><div class="in">
+    <p class="eyebrow pod-eye" data-a="-6,0">Our FDE pod</p>
+    <h2 class="line"><span class="tl" data-a="-8,0">One pod.</span> <span class="br" data-a="8,0" style="max-width:9.4em;text-align:right">Accountable for outcomes, driven to unlock value</span></h2>
+  </div></section>
+
+  <section class="beat" style="--len:140vh"><div class="in">
+    <h3 class="big long"><span class="lead-l" data-a="-12,0">Lead</span></h3>
+    <p class="note under-l" data-a="-5,0"><strong>Senior FDE</strong></p>
+  </div></section>
+  <section class="beat" style="--len:140vh"><div class="in">
+    <h3 class="big long"><span class="lead-r" data-a="12,0">Build</span></h3>
+    <p class="note under-r" data-a="5,0"><strong>FDE</strong></p>
+  </div></section>
+  <section class="beat" style="--len:140vh"><div class="in">
+    <h3 class="big long"><span class="lead-l" data-a="-12,0">Accelerate</span></h3>
+    <p class="note under-l" data-a="-5,0"><strong>Associate FDE</strong></p>
+  </div></section>
+
+  <section class="beat" style="--len:180vh"><div class="in">
+    <h2 class="big ringed"><span class="ring1" data-a="0,5">AI</span> <span class="ring2" data-a="0,9">Outcomes</span></h2>
+    <p class="note under-ring" data-a="0,5">In production, owned, measured</p>
+  </div></section>
+
+  <section class="beat" style="--len:170vh"><div class="in">
+    <p class="big long deliv" aria-hidden="true"><span class="tl" data-a="-12,0">Enterprise AI,</span> <span class="br" data-a="12,0">Delivered</span></p>
+    <div class="note fin" data-a="0,6"><p><strong>Bring us your hardest AI problem</strong></p>
+      <p class="acts"><a class="button ghost" href="#point-of-view">Read our point of view</a></p></div>
+  </div></section>
+</div>
+
+<section class="sec" id="what-we-offer" aria-labelledby="offer-h"><div class="wrap">
+  <div class="head reveal">
+    <p class="kicker">What we offer</p>
+    <h2 class="h2" id="offer-h">A startup CTO for your hardest AI problem</h2>
+    <p class="lede">Our Forward Deployed Engineers sit inside your business, not across the table from it - and they answer for what ships.</p>
+  </div>
+  <ul class="grid3" role="list" style="list-style:none;padding:0">
+    <li class="panel reveal"><h3>Embedded</h3><p>On your teams, in your systems, at your standups. Close enough to the work to see what is actually blocking it.</p></li>
+    <li class="panel reveal"><h3>Fluent</h3><p>Equally at home in your domain, your data and the frontier of AI engineering - translating between the boardroom and the codebase.</p></li>
+    <li class="panel reveal"><h3>Accountable</h3><p>Measured on outcomes, not hours. If it does not reach production and deliver value, the job is not done.</p></li>
+  </ul>
+</div></section>
+
+<section class="sec" id="covenants" aria-labelledby="cov-h"><div class="wrap">
+  <div class="head reveal">
+    <p class="kicker">Covenants</p>
+    <h2 class="h2" id="cov-h">Covenants that govern us</h2>
+    <p class="lede">Five promises we make before we write a line of code</p>
+  </div>
+  <ol class="cov" role="list">
+    <li class="panel reveal"><span class="n" aria-hidden="true">01</span><h3>Own Outcomes</h3><p>We commit to the result, not the activity. Value delivered is the only scoreboard.</p></li>
+    <li class="panel reveal"><span class="n" aria-hidden="true">02</span><h3>AI-Native Pod</h3><p>Every pod works the way it builds - with AI at the center of how we plan, code, test and ship.</p></li>
+    <li class="panel reveal"><span class="n" aria-hidden="true">03</span><h3>Leave It Stronger</h3><p>Your teams, systems and practices end every engagement more capable than we found them.</p></li>
+    <li class="panel reveal"><span class="n" aria-hidden="true">04</span><h3>Say the Hard Thing</h3><p>Candor over comfort. If a plan won't work, you hear it from us first - with a better one.</p></li>
+    <li class="panel reveal"><span class="n" aria-hidden="true">05</span><h3>Protect the Work</h3><p>Your data, IP and production systems are guarded like our own - security and governance by default.</p></li>
+  </ol>
+</div></section>
+
+<section class="sec" id="point-of-view" aria-labelledby="pov-h"><div class="wrap">
+  <div class="head reveal" style="max-width:68rem">
+    <h2 class="kicker" id="pov-h">Our point of view</h2>
+    <p class="pov">Operationalizing enterprise autonomy takes three things working as one: forward deployed engineers, a platform, and deep AI engineering.</p>
+  </div>
+  <ul class="grid3" role="list" style="list-style:none;padding:0">
+    <li class="panel pillar reveal"><p class="kicker">01 - People</p><h3>Forward Deployed Engineers</h3><p>The embedded talent that turns ambiguity into working systems inside your enterprise.</p></li>
+    <li class="panel pillar reveal"><p class="kicker">02 - Platform</p><h3>A governed AI platform</h3><p>Reusable foundations so every new use case starts closer to production than the last.</p></li>
+    <li class="panel pillar reveal"><p class="kicker">03 - Engineering</p><h3>Deep AI engineering</h3><p>Evaluation, orchestration, reliability and integration - the hard engineering autonomy depends on.</p></li>
+  </ul>
+</div></section>
+
+<section class="sec" id="thought-leadership" aria-labelledby="tl-h"><div class="wrap">
+  <div class="head reveal">
+    <p class="kicker">Thought Leadership</p>
+    <h2 class="h2" id="tl-h">Driving Business Transformation Through Research &amp; Insights</h2>
+  </div>
+  <ul class="posts" role="list">
+    <li class="panel post reveal"><p class="meta"><span>TECHNICAL WHITE PAPER</span><time datetime="2026-12-09">09 December 2026</time></p><h3>Testing the Human in Human-in-the-Loop</h3><p>We rigorously test AI systems. Now we have a better way to test the people reviewing them.</p><a class="more" href="https://www.momentuumblue.si/whitepaper/testing-human-oversight-in-agentic-ai?hsLang=si">Read more<span class="vh">: Testing the Human in Human-in-the-Loop</span></a></li>
+    <li class="panel post reveal"><p class="meta"><span>TECHNICAL WHITE PAPER</span><time datetime="2026-12-02">02 December 2026</time></p><h3>Amplified Silence: Fairness in Recommender Systems</h3><p>Music recommendation systems often inherit the biases embedded in historical listening data. This research explores how gender imbalances emerge in recommendation rankings and introduces practical techniques that improve fairness while preserving recommendation quality</p><a class="more" href="https://www.momentuumblue.si/whitepaper/fairness-recommender-systems?hsLang=si">Read more<span class="vh">: Amplified Silence: Fairness in Recommender Systems</span></a></li>
+    <li class="panel post reveal"><p class="meta"><span>Case Study</span><time datetime="2026-11-19">19 November 2026</time></p><h3>Breaking the innovation bottleneck</h3><p>Learn how a modern AI-enabled governance framework improved efficiency, consistency, and risk management across architecture teams.</p><a class="more" href="https://www.momentuumblue.si/case-study/breaking-the-innovation-bottleneck?hsLang=si">Read more<span class="vh">: Breaking the innovation bottleneck</span></a></li>
+    <li class="panel post reveal"><p class="meta"><span>BLOG</span><time datetime="2026-11-19">19 November 2026</time></p><h3>How an Evaluation Harness Makes AI Results Reproducible, Costed and Traceable</h3><p>Learn how evaluation harnesses help teams measure AI performance consistently, compare approaches fairly, and make release decisions based on auditable evidence instead of one-off demos.</p><a class="more" href="https://www.momentuumblue.si/blogs/evaluation-harness-for-ai-reproducible-costed-traceable-results?hsLang=si">Read more<span class="vh">: How an Evaluation Harness Makes AI Results Reproducible, Costed and Traceable</span></a></li>
+    <li class="panel post reveal"><p class="meta"><span>BLOG</span><time datetime="2026-11-11">11 November 2026</time></p><h3>Good RAG Answers Questions. Great RAG Knows When to Stay Silent.</h3><p>Learn how enterprise RAG can reduce hallucinations and deliver trusted, source-backed answers at scale.</p><a class="more" href="https://blog.coforge.com/blog/building-trusted-enterprise-rag-without-hallucination?hsLang=si">Read more<span class="vh">: Good RAG Answers Questions. Great RAG Knows When to Stay Silent.</span></a></li>
+    <li class="panel post reveal"><p class="meta"><span>TECHNICAL WHITE PAPER</span><time datetime="2026-10-30">30 October 2026</time></p><h3>RRSI in Banking: Improving AI Agents Without Model Retraining</h3><p>Find out how RRSI can improve AI agents through the agent harness, instructions, safeguards and workflow.</p><a class="more" href="https://www.momentuumblue.si/whitepaper/rrsi-in-banking-improving-ai-agents-without-model-retraining-momentuum-blue?hsLang=si">Read more<span class="vh">: RRSI in Banking: Improving AI Agents Without Model Retraining</span></a></li>
+  </ul>
+  <p class="all"><a class="more" href="https://www.momentuumblue.si/en/thought-leadership?hsLang=si">Read more<span class="vh"> Thought Leadership</span></a></p>
+</div></section>
+
+<section class="sec" id="fde-pod" aria-labelledby="pod-h"><div class="wrap">
+  <div class="head reveal">
+    <p class="kicker">Our FDE pod</p>
+    <h2 class="h2" id="pod-h">One pod. Accountable for outcomes, driven to unlock value</h2>
+    <p class="lede">A compact, senior-led team that scales judgment and execution together.</p>
+  </div>
+  <ul class="grid3 roles" role="list" style="list-style:none;padding:0">
+    <li class="panel role reveal"><h3 class="tag">Lead</h3><strong>Senior FDE</strong><p>Acts as your startup CTO - owns the problem framing, architecture and the outcome.</p></li>
+    <li class="panel role reveal"><h3 class="tag">Build</h3><strong>FDE</strong><p>Ships production AI - agents, pipelines, integrations - alongside your engineers.</p></li>
+    <li class="panel role reveal"><h3 class="tag">Accelerate</h3><strong>Associate FDE</strong><p>Moves velocity - data prep, evaluation, testing and the work that keeps momentum high.</p></li>
+  </ul>
+</div></section>
+
+<section class="sec" id="engage" aria-labelledby="eng-h"><div class="wrap">
+  <div class="head reveal">
+    <h2 class="h2" id="eng-h">Let’s engage</h2>
+    <p class="lede">Tell us the AI problem that keeps stalling. We’ll tell you, honestly, how a pod would take it to production.</p>
+    <!-- TODO (production): the HubSpot contact form gets wired in here; until then this links to the live contact section. -->
+    <p class="acts"><a class="button" href="https://www.momentuumblue.si/#engage">Talk to an FDE</a></p>
+  </div>
+</div></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <img src="../shared/logo.png" width="1232" height="248" alt="Momentuum blue, a Coforge Company" loading="lazy">
+  <p>© 2026 Momentuum blue - A Coforge Company. All rights reserved.</p>
+  <a href="#top">Back to top ↑</a>
+</div></footer>
+<!-- TODO (production): the HubSpot contact form gets wired in here; until then this links to the live contact section. -->
+<a class="button cta" href="https://www.momentuumblue.si/#engage">Talk to an expert</a>
+
+<script type="module">
+/* ======================================================================
+   Momentuum blue homepage, Momentum Ribbon
+   page:  header + loader -> scroll story (hero) -> live-site sections
+   world: nine glass ribbons whose centre lines are blended on the CPU
+          (soar -> tangle -> woven ring -> calm current -> section forms)
+          and skinned on the GPU; the camera orbits the subject while the
+          subject stays framed where the words leave room for it
+   internal URL switches (never surfaced in the UI): ?enter (skip the
+   loader), ?quality=high (never step quality down), ?webgl (force WebGL2)
+   ====================================================================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const root=document.documentElement, STATIC=root.classList.contains('static');
+const params=new URLSearchParams(location.search);
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
+const ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
+const small=()=>innerWidth<768;
+
+/* ---------- story state, read by the 3D world ---------- */
+const S={P:0, Pd:0, vel:0, enter:STATIC?1:0, mx:0, my:0, ptr:0, touch:0, hot:-1, t:0};
+
+/* ---------- beats (pinned story) and sections (page flow) ---------- */
+const beats=$$('.story .beat').map(el=>({el,inn:el.querySelector('.in'),live:el.querySelector('.in.live')!==null,
+  items:[...el.querySelectorAll('[data-a]')].map(n=>{const[x,y]=n.dataset.a.split(',').map(Number);return{n,x,y}})}));
+const secs=$$('main>.sec');
+const NB=beats.length;                                  // story occupies P 0..NB, then one unit per section
+const GROUPS=[0,NB,NB+1,NB+2,NB+3,NB+4,NB+5,NB+6], GW=[2,1,1,1,1,1,1];  // ruler: story, then the six sections
+let tops=[],H=innerHeight;
+const docY=el=>el.getBoundingClientRect().top+scrollY;
+function measure(){H=innerHeight;tops=beats.map(b=>docY(b.el)).concat(secs.map(s=>docY(s)-H*.55));tops.push(Math.max(tops[tops.length-1]+1,root.scrollHeight-H))}
+function rawP(){const y=scrollY,n=tops.length-1;let i=0;while(i<n-1&&y>=tops[i+1])i++;return i+clamp((y-tops[i])/Math.max(1,tops[i+1]-tops[i]))}
+
+const marks=$$('.marks li'), navs=$$('.nav a,.menu ul a'), fill=$('#fill');
+let curG=-1;
+function ruler(P){let g=0;while(g<GROUPS.length-2&&P>=GROUPS[g+1])g++;
+  let w=0;for(let i=0;i<g;i++)w+=GW[i];w+=GW[g]*clamp((P-GROUPS[g])/(GROUPS[g+1]-GROUPS[g]));
+  fill.style.transform=`scaleX(${w/8})`;
+  if(g!==curG){curG=g;marks.forEach((m,i)=>m.classList.toggle('cur',i===g));
+    navs.forEach(a=>a.getAttribute('href')===marks[g].firstChild.getAttribute('href')?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))}}
+
+function layoutText(P){
+  for(let i=0;i<NB;i++){const b=beats[i],l=P-i,live=i===0?l<1.02:l>-.02&&l<1.02;
+    if(live!==b.live){b.live=live;b.inn.classList.toggle('live',live)}
+    if(!live)continue;
+    b.items.forEach((it,k)=>{
+      const e=i===0?1:ss(.02+k*.05,.26+k*.05,l), x=ss(.8,.97,l), m=small()?.5:1;
+      it.n.style.opacity=e*(1-x);
+      const d=(1-e)-x*.6-(l-.5)*.12;                    // enters, drifts slowly, leaves the other way
+      it.n.style.transform=`translate3d(${it.x*d*m}vw,${it.y*d}vh,0)`;
+    });
+  }
+}
+function goTo(i,local=.45){measure();scrollTo({top:tops[i]+(tops[i+1]-tops[i])*local,behavior:STATIC?'auto':'smooth'})}
+if(!STATIC) $('#story').addEventListener('focusin',e=>{const i=beats.findIndex(b=>b.el.contains(e.target));if(i>=0&&Math.abs(S.P-i-.5)>.5)goTo(i,.5)});
+
+/* ---------- header: hides while reading down, returns on the way up ---------- */
+const site=$('#site'), menu=$('#menu'), menuBtn=$('.bar .menu-btn');
+let lastY=scrollY;
+function headerOnScroll(){const y=scrollY;
+  if(STATIC||y<120||site.matches(':focus-within')||!menu.hidden)root.classList.remove('hide-bar');
+  else if(y>lastY+6)root.classList.add('hide-bar');else if(y<lastY-6)root.classList.remove('hide-bar');
+  lastY=y}
+addEventListener('scroll',headerOnScroll,{passive:true});
+site.addEventListener('focusin',()=>root.classList.remove('hide-bar'));
+function setMenu(open){menu.hidden=!open;menuBtn.setAttribute('aria-expanded',open);document.body.style.overflow=open?'hidden':'';
+  if(open)menu.querySelector('a').focus();else menuBtn.focus()}
+menuBtn.addEventListener('click',()=>setMenu(true));
+menu.querySelector('.close').addEventListener('click',()=>setMenu(false));
+menu.addEventListener('click',e=>{if(e.target.closest('a')){menu.hidden=true;menuBtn.setAttribute('aria-expanded',false);document.body.style.overflow=''}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden)setMenu(false)});
+
+/* ---------- sections arrive gently ---------- */
+if('IntersectionObserver' in window&&!STATIC){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});
+  $$('.reveal').forEach((el,i)=>{el.style.transitionDelay=`${(i%3)*.08}s`;io.observe(el)});
+}else root.classList.add('no-io');
+$$('.role').forEach((el,i)=>{el.addEventListener('pointerenter',()=>S.hot=i);el.addEventListener('pointerleave',()=>S.hot=-1)});
+
+/* ======================================================================
+   3D world
+   ====================================================================== */
+async function createWorld(host,onProgress){
+  const THREE=await import('three/webgpu'); onProgress(.45);
+  const T=await import('three/tsl');
+  const mobile=small(), wantPost=!mobile&&!STATIC;
+  let bloom,dof;
+  if(wantPost){[{bloom},{dof}]=await Promise.all([import('three/addons/tsl/display/BloomNode.js'),import('three/addons/tsl/display/DepthOfFieldNode.js')])}
+  onProgress(.6);
+  const {Fn,vec2,vec3,vec4,float,int,ivec2,attribute,textureLoad,instanceIndex,uniform,varying,mix,smoothstep,normalize,cross,dot,reflect,refract,
+    exp,sin,cos,pow,abs,max,min,length,fract,select,cameraPosition,positionWorld,screenUV,screenCoordinate,uv,
+    interleavedGradientNoise,instancedBufferAttribute,instancedDynamicBufferAttribute,pass,renderOutput,Loop}=T;
+
+  const renderer=new THREE.WebGPURenderer({antialias:!wantPost,powerPreference:'high-performance',forceWebGL:params.has('webgl')});
+  await renderer.init();
+  renderer.toneMapping=THREE.NoToneMapping;
+  host.appendChild(renderer.domElement);
+  onProgress(.72);
+
+  const D0=9, scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(35,1,.1,60); cam.position.z=D0;
+  const C=h=>{const c=new THREE.Color(h);return vec3(c.r,c.g,c.b)};
+  const navy9=C('#071629'),navy7=C('#0a2745'),navy6=C('#123457'),orange=C('#ed7134'),orangeL=C('#f0a27d'),purple=C('#a76ad0'),purpleL=C('#c99be8');
+
+  /* ---- deep water backdrop, with a soft volumetric shaft of light ---- */
+  const uDeep=uniform(1), uAspect=uniform(1.6), uT=uniform(0), uBeam=uniform(.5), uPan=uniform(0);
+  scene.backgroundNode=Fn(()=>{
+    const p=screenUV, x=p.x.sub(.5).mul(uAspect).sub(uPan.mul(.35)), y=p.y;      // y: 0 top, 1 bottom
+    const col=mix(navy6.mul(.82),navy9,smoothstep(-.15,.75,y)).toVar();
+    col.assign(mix(col,navy7,smoothstep(.2,1.1,length(vec2(x.mul(.8),y.sub(.45)))).oneMinus().mul(.35)));
+    // shafts of light falling from the surface
+    const a=x.div(y.add(.55)), ray=sin(a.mul(9).add(uT.mul(.11))).mul(sin(a.mul(17).sub(uT.mul(.07)))).mul(.5).add(.5).clamp(0,1);
+    col.addAssign(navy6.mul(pow(ray,3)).mul(smoothstep(0,.85,y).oneMinus()).mul(.75).mul(uDeep));
+    // one broad beam, slightly off centre, that breathes with the story
+    const bx=x.sub(float(-.18).add(y.mul(.24))), beam=exp(bx.mul(bx).mul(-9)).mul(smoothstep(1.05,.05,y)).mul(ray.mul(.35).add(.65));
+    col.addAssign(mix(navy6,vec3(.82,.86,.95),.22).mul(beam).mul(uBeam).mul(.42));
+    // the surface seen from below
+    const d=y.add(.1), q=vec2(x.div(d).mul(1.7),float(.9).div(d)).toVar(), s=float(0).toVar(), w=q.toVar();
+    Loop(3,({i})=>{const k=float(i).add(1);
+      w.assign(q.add(vec2(cos(uT.mul(.22).mul(k).sub(w.x)).add(sin(uT.mul(.3).add(w.y))),sin(uT.mul(.2).sub(w.y)).add(cos(uT.mul(.25).mul(k).add(w.x))))));
+      s.addAssign(float(.045).div(length(vec2(sin(w.x.mul(1.7)),cos(w.y.mul(1.7)))).add(.05)))});
+    col.addAssign(mix(navy6,purpleL,.12).mul(min(s,1.6)).mul(smoothstep(0,.3,y).oneMinus()).mul(.34).mul(uDeep));
+    return col.add(interleavedGradientNoise(screenCoordinate.xy).sub(.5).mul(.0022)).max(0);
+  })();
+
+  /* ---- ribbons ---- */
+  const NK=mobile?6:9, NU=mobile?150:240, NA=mobile?12:20, PER=NK/3;
+  const data=new Float32Array(NU*NK*3*4), tex=new THREE.DataTexture(data,NU,NK*3,THREE.RGBAFormat,THREE.FloatType);
+  tex.minFilter=tex.magFilter=THREE.NearestFilter; tex.generateMipmaps=false;
+  const geo=new THREE.InstancedBufferGeometry(); geo.instanceCount=NK;
+  {const p=[],ix=[];for(let i=0;i<NU;i++)for(let j=0;j<=NA;j++){const a=j/NA*Math.PI*2;p.push(i,Math.cos(a),Math.sin(a));
+     if(i<NU-1&&j<NA){const q=i*(NA+1)+j,r=q+NA+1;ix.push(q,r,q+1,q+1,r,r+1)}}
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setIndex(ix)}
+
+  const vN=varying(vec3(0),'vN'), vU=varying(float(0),'vU'), vE=varying(float(0),'vE'), vK=varying(float(0),'vK'), vA=varying(float(0),'vA');
+  const skin=Fn(()=>{
+    const a=attribute('position','vec3'), iu=int(a.x.add(.5)), row=int(instanceIndex).mul(3);
+    const c=textureLoad(tex,ivec2(iu,row)).toVar(), s=textureLoad(tex,ivec2(iu,row.add(1))).toVar(), n=textureLoad(tex,ivec2(iu,row.add(2))).toVar();
+    const W=c.w, th=s.w, curl=float(.55);
+    const tg=normalize(cross(s.xyz,n.xyz));
+    const dP=s.xyz.mul(a.z.negate().mul(W)).add(n.xyz.mul(a.y.mul(th).sub(curl.mul(W).mul(2).mul(a.y).mul(a.z))));
+    vN.assign(cross(dP,tg).mul(60).add(n.xyz.mul(1e-4))); vU.assign(a.x.div(NU-1)); vE.assign(n.w); vK.assign(float(instanceIndex)); vA.assign(a.y);
+    return c.xyz.add(s.xyz.mul(a.y.mul(W))).add(n.xyz.mul(a.z.mul(th).add(curl.mul(W).mul(a.y).mul(a.y))));
+  });
+
+  const orbP=[0,1,2].map(()=>uniform(new THREE.Vector3(0,0,20))), orbI=[0,1,2].map(()=>uniform(0)), orbC=[orangeL,vec3(1),purpleL];
+  const env=d=>{ // analytic studio: overhead soft box, a thin tube, one warm and one violet side light
+    const up=smoothstep(.72,.98,dot(d,normalize(vec3(.3,.82,.5))));
+    const ty=d.y.sub(.12).mul(15), tube=exp(ty.mul(ty).negate()).mul(smoothstep(-.3,.7,d.z));
+    const warm=smoothstep(.45,1,dot(d,normalize(vec3(-1,.15,.35)))), cool=smoothstep(.45,1,dot(d,normalize(vec3(1,-.1,.3))));
+    return mix(navy9,navy6,d.y.mul(.5).add(.5)).mul(.7).add(vec3(1,.97,.94).mul(up).mul(2.3)).add(vec3(.95,.96,1).mul(tube).mul(1.1)).add(orangeL.mul(warm).mul(1.1)).add(purpleL.mul(cool).mul(1.1));
+  };
+  const uGlow=uniform(0), uForm=uniform(new THREE.Vector3(0,4,.1)), uDense=uniform(.5);
+  const glass=Fn(()=>{
+    const P=positionWorld, V=normalize(cameraPosition.sub(P)).toVar(), N0=normalize(vN).toVar();
+    const Nn=N0.mul(select(dot(N0,V).lessThan(0),float(-1),float(1))).toVar();
+    const nv=dot(Nn,V).clamp(.03,1).toVar();
+    // brand gradient by position across the form: orange hands over to purple, strand by strand
+    const gx=P.x.sub(uForm.x).div(uForm.y).add(sin(vK.mul(2.4).add(.6)).mul(uForm.z)).add(sin(vU.mul(6.283).add(vK)).mul(.05));
+    const g=smoothstep(-.11,.11,gx).toVar();
+    const tint=mix(orange,purple.mul(vec3(.86,.8,1)),g).toVar(), deep=mix(orange.mul(vec3(.42,.2,.16)),purple.mul(vec3(.3,.24,.46)),g), hi=mix(orangeL,purpleL,g).toVar();
+    const L=normalize(vec3(.3,.85,.55)), ndl=dot(Nn,L), lam=ndl.mul(.5).add(.5).clamp(0,1).toVar(), back=lam.oneMinus();
+    const lit=vE.clamp(0,1).toVar();
+    const body=mix(deep,tint,smoothstep(.3,.98,lam)).add(tint.mul(pow(back,2.5)).mul(.4));
+    const fres=pow(nv.oneMinus(),3.5).toVar();
+    const rim=smoothstep(.86,1,abs(vA)).toVar();                           // light gathers at the ribbon edge
+    const trans=env(refract(V.negate(),Nn,float(.72)).toVar()).mul(tint).mul(.5);
+    const spec=env(reflect(V.negate(),Nn).toVar()).mul(fres.mul(.8).add(.1));
+    const cold=mix(navy6.mul(1.15),tint,.1);                               // stalled: colour drains out
+    const col=mix(cold.mul(lam.mul(.8).add(.15)),body.add(trans),lit).toVar();
+    col.addAssign(hi.mul(rim).mul(.6).mul(lit.mul(.92).add(.07)));
+    // thin-film sheen: grazing angles shift between the two light brand tints and white
+    const film=sin(nv.mul(9).add(vU.mul(5)).add(vK.mul(1.3)).add(uT.mul(.15))).mul(.5).add(.5).toVar();
+    col.addAssign(mix(mix(orangeL,purpleL,film),vec3(1),pow(film,6).mul(.6)).mul(fres).mul(.42).mul(lit.mul(.85).add(.15)));
+    // a filament of light caught along the middle of each ribbon
+    col.addAssign(hi.mul(exp(vA.mul(vA).mul(-70))).mul(.16).mul(lit));
+    for(let i=0;i<3;i++){const d=orbP[i].sub(P),r2=dot(d,d),w=dot(Nn,d).div(max(r2,1e-5).sqrt()).mul(.35).add(.65);
+      col.addAssign(mix(tint,orbC[i],.4).mul(orbI[i]).mul(w).div(r2.mul(6).add(.25)).mul(.4))}
+    const alpha=exp(uDense.negate().div(nv)).oneMinus().add(rim.mul(.25)).min(.96).toVar();
+    col.mulAssign(uGlow.mul(.25).add(1));
+    return vec4(col.mul(alpha).add(spec.mul(lit.mul(.8).add(.22)).mul(uGlow.mul(.15).add(1).max(.35))).clamp(0,12),alpha);
+  });
+  const mat=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false});
+  mat.forceSinglePass=false; mat.blending=THREE.CustomBlending; mat.blendSrc=THREE.OneFactor; mat.blendDst=THREE.OneMinusSrcAlphaFactor; mat.blendEquation=THREE.AddEquation;
+  mat.positionNode=skin(); mat.fragmentNode=glass();
+  const ribbons=new THREE.Mesh(geo,mat); ribbons.frustumCulled=false; ribbons.renderOrder=2; scene.add(ribbons);
+  let depthMat;
+  if(wantPost){ // second, colourless pass gives the lens a depth to focus on
+    depthMat=new THREE.MeshBasicNodeMaterial({transparent:true,side:THREE.DoubleSide,colorWrite:false}); depthMat.forceSinglePass=true; depthMat.positionNode=skin();
+    const m=new THREE.Mesh(geo,depthMat); m.frustumCulled=false; m.renderOrder=10; scene.add(m)}
+
+  /* ---- points of light, their wakes, and drifting particles ---- */
+  const spriteMat=(pos,scale,col,soft)=>{const m=new THREE.SpriteNodeMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+    m.positionNode=pos;m.scaleNode=scale;const r=length(uv().sub(.5)).mul(2);m.colorNode=vec4(col.mul(soft(r)),1);return m};
+  const TR=mobile?10:26, tp=new THREE.InstancedBufferAttribute(new Float32Array(3*TR*3),3), tq=new THREE.InstancedBufferAttribute(new Float32Array(3*TR*4),4);
+  tp.setUsage(THREE.DynamicDrawUsage);tq.setUsage(THREE.DynamicDrawUsage);
+  const q4=instancedDynamicBufferAttribute(tq,'vec4');
+  const orbM=spriteMat(instancedDynamicBufferAttribute(tp,'vec3'),q4.w,q4.xyz,r=>exp(r.mul(r).mul(-9)).mul(.5).add(exp(r.mul(r).mul(-90)).mul(1.6)).mul(smoothstep(.7,1,r).oneMinus()));
+  const orbs=new THREE.Sprite(orbM);orbs.count=3*TR;orbs.frustumCulled=false;orbs.renderOrder=3;scene.add(orbs);
+
+  const ND=mobile?60:170, dp=new Float32Array(ND*4);let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<ND;i++)dp.set([(rnd()-.5)*15,rnd()*9,-5+rnd()*11.5,rnd()],i*4);
+  const d4=instancedBufferAttribute(new THREE.InstancedBufferAttribute(dp,4),'vec4');
+  const uDrift=uniform(0);
+  const dpos=vec3(d4.x.add(sin(uT.mul(.13).add(d4.w.mul(40))).mul(.35)),fract(d4.y.div(9).add(uT.mul(d4.w.mul(.004).add(.002))).add(uDrift.mul(d4.w.mul(.5).add(.5)))).mul(9).sub(4.5),d4.z);
+  const coc=abs(d4.z).div(6.5);                                                // out of focus motes become wide, faint discs
+  const dustM=spriteMat(dpos,mix(float(.011),float(.15),pow(coc,2)).mul(d4.w.add(.5)),mix(vec3(.55,.66,.8),mix(orangeL,purpleL,smoothstep(-5,5,d4.x)),smoothstep(.6,.95,d4.w)).mul(mix(float(.6),float(.028),smoothstep(.05,.6,coc))),r=>smoothstep(.6,1,r).oneMinus());
+  const dust=new THREE.Sprite(dustM);dust.count=ND;dust.frustumCulled=false;dust.renderOrder=0;scene.add(dust);
+
+  /* ---- lens ---- */
+  let pipeline=null, outs=[], scenePass,bloomN,dofN; const uFocus=uniform(9), uBokeh=uniform(1.4);
+  if(wantPost){
+    pipeline=new THREE.RenderPipeline(renderer); pipeline.outputColorTransform=false;
+    scenePass=pass(scene,cam,{samples:4}); const c=scenePass.getTextureNode();
+    dofN=dof(c,scenePass.getViewZNode(),uFocus,float(4.2),uBokeh);
+    bloomN=bloom(c,.34,.6,.78);bloomN.setResolutionScale?.(.35);
+    const grade=x=>{const m=max(x.r,max(x.g,x.b)),k=float(.8),n=select(m.greaterThan(k),float(1).sub(float(.04).div(m.sub(k).add(.2))),m);   // soft shoulder, keeps brand hues
+      const y=x.mul(n.div(max(m,1e-4)));return mix(y,vec3(n),smoothstep(1,4,m).mul(.6))};
+    const fin=x=>vec4(renderOutput(vec4(grade(x),1),THREE.NoToneMapping,THREE.SRGBColorSpace).rgb.add(interleavedGradientNoise(screenCoordinate.xy).sub(.5).div(200)),1);
+    outs=[fin(dofN.rgb.add(bloomN.rgb)),fin(c.rgb.add(bloomN.rgb))];
+    pipeline.outputNode=outs[0];
+  }
+
+  /* ---------- choreography ---------- */
+  let vw=9,vh=5.67,Wpx=1,Hpx=1;
+  const maxDpr=Math.min(devicePixelRatio||1,mobile?1.5:2); const pinned=params.get('quality')==='high';
+  const budget=Math.sqrt(1.75e6/(innerWidth*innerHeight)); let dpr=pinned?maxDpr:Math.min(maxDpr,Math.max(.85,budget)); // start within a pixel budget that integrated GPUs hold
+  function size(){Wpx=host.clientWidth;Hpx=host.clientHeight;cam.aspect=Wpx/Hpx;cam.updateProjectionMatrix();vh=2*D0*Math.tan(35*Math.PI/360);vw=vh*cam.aspect;uAspect.value=cam.aspect;
+    renderer.setPixelRatio(dpr);renderer.setSize(Wpx,Hpx,false)}
+
+  // seeded tangle: every strand is its own closed, knotted loop
+  const R=[];for(let k=0;k<NK;k++){const a=[];for(let d=0;d<3;d++)for(let h=1;h<=4;h++)a.push((rnd()*.7+.5)*[.5,.62,.5,.3][h-1],rnd()*6.283);R.push(a)}
+  const o=new Float32Array(8), TAU=Math.PI*2, gA=new Float32Array(8), gB=new Float32Array(8);
+  // every form writes: centre xyz, across-vector xyz, half width, thickness
+  const F={
+    soar(u,k,i,o,t){const q=k/(NK-1)-.5,w=Math.max(vw,5.2),s=t*.16,X=(u-.5)*2.7,d=X+(small()?.42:.66),sp=v=>Math.log(1+Math.exp(v*6))/6;
+      const up=small()?1.25:1.95,y=(small()?-.62:-1.35)+up*Math.pow(sp(d),1.45)+.75*Math.pow(sp(-d),1.5)+.12*Math.sin(u*5+s*2);
+      const fan=(1.75*Math.cos(u*5.3+.25+s*.35)+.2)*(small()?.72:1);
+      o[0]=X*w*.5+q*.5*Math.sin(u*4);o[1]=y+q*fan;o[2]=q*2.4*Math.sin(u*5.3+.6)-.2;
+      const a=q*2.1+Math.sin(u*6.4+q*3.4+s)*1.15+.35;o[3]=.15;o[4]=Math.cos(a);o[5]=Math.sin(a);
+      o[6]=(.4+.24*Math.sin(u*4.6+k*1.7))*(small()?.55:1);o[7]=.014},
+    tangle(u,k,i,o,t){const a=R[k];let x=0,y=0,z=0;for(let h=0;h<4;h++){const w=TAU*(h+1)*u+t*.025*(h%2?-1:1);x+=a[h*2]*Math.sin(w+a[h*2+1]);y+=a[8+h*2]*Math.sin(w+a[8+h*2+1]);z+=a[16+h*2]*Math.sin(w+a[16+h*2+1])}
+      const r=Math.hypot(x,y,z)||1,m=(1.5+.16*Math.sin(TAU*u*2+k))*Math.tanh(r*1.9)/r;o[0]=x*m;o[1]=y*m;o[2]=z*m;
+      const b=TAU*2*u+k;o[3]=Math.sin(b);o[4]=Math.cos(b);o[5]=Math.sin(b*.5+1);o[6]=.1+.06*Math.sin(u*TAU*3+k);o[7]=.016},
+    ring(u,k,i,o,t){const R0=2.02,r=.36,th=TAU*u+t*.05+.6,ph=3*TAU*u+k/NK*TAU+t*.1,c=Math.cos(ph),s=Math.sin(ph),ct=Math.cos(th),st=Math.sin(th);
+      o[0]=(R0+r*c)*ct;o[1]=(R0+r*c)*st;o[2]=r*s;o[3]=-s*ct;o[4]=-s*st;o[5]=c;o[6]=small()?.115:.082;o[7]=.022},
+    calm(u,k,i,o,t){const q=k/(NK-1)-.5,w=Math.max(vw,5),s=t*.2;
+      o[0]=(u-.5)*w*1.36;o[1]=-1.75+.5*Math.sin(u*6.1+2.2+q*1.6+s)+.28*Math.sin(u*3+s*.6+q*3)+q*.8;o[2]=q*2.4;
+      const a=q*1.3+Math.sin(u*5+q*3+s)*.8+.4;o[3]=.1;o[4]=Math.cos(a);o[5]=Math.sin(a);o[6]=.3+.14*Math.sin(u*5+k*1.9);o[7]=.02},
+    // covenants: the strands settle into level, stacked floors
+    strata(u,k,i,o,t){const q=k/(NK-1)-.5,w=Math.max(vw,5),s=t*.12,X=u-.5;
+      o[0]=small()?X*w*1.3:w*.3+X*w*.78;o[1]=q*(small()?3.4:2.9)+.16*Math.sin(u*4.2+k*.7+s)+.1;o[2]=-.8-Math.abs(q)*1.2+.25*Math.sin(u*3+k);
+      const a=.25+.18*Math.sin(u*5+k+s);o[3]=0;o[4]=Math.cos(a);o[5]=Math.sin(a);o[6]=(.13+.04*Math.sin(u*6+k*1.3))*(1-Math.pow(Math.abs(X)*2,6)*.6);o[7]=.016},
+    // point of view: three groups of strands braid into one
+    braid(u,k,i,o,t){const g=k%3,m=Math.floor(k/3)-(PER-1)/2,w=Math.max(vw,5),x=(u-.5)*w*1.4,fr=small()?2.3:1.35,A=small()?.32:.5,th=x*fr+g*TAU/3-t*.07;
+      o[0]=x;o[1]=-.55+A*Math.sin(th)+m*.07+.12*Math.sin(x*.5+t*.1);o[2]=(small()?.5:.75)*Math.sin(2*th)+m*.05;
+      const dy=A*fr*Math.cos(th),l=Math.hypot(1,dy);o[3]=-dy/l;o[4]=1/l;o[5]=0;o[6]=small()?.09:.11;o[7]=.018}
+  };
+  const SEQ=[F.calm,F.strata,F.braid,F.calm,F.ring,F.soar];  // forms for What we offer .. Let's engage
+
+  // object framing, per story position:  P  x  y  s  rx  ry  sway  objW  glow  beam
+  const K=[[-1,0,0,1,0,0,0,0,-.7,.7],[.55,0,0,1,0,0,0,0,-.7,.7],[1.05,0,0,1,0,0,0,0,-.75,.55],[1.75,0,0,1,0,0,.3,0,0,.35],
+    [2.3,0,.12,1.02,0,0,1,1,0,.15],[2.8,0,.12,1.02,0,0,1,1,0,.15],[3.4,0,.15,.95,0,0,1,1,0,.3],[3.8,0,.15,.95,0,0,1,1,0,.3],
+    [4.3,1.75,0,1,0,.2,1,1,0,.4],[4.8,1.75,0,1,0,.2,1,1,0,.4],[5.3,-1.75,0,1,0,-.2,1,1,0,.4],[5.8,-1.75,0,1,0,-.2,1,1,0,.4],
+    [6.3,1.75,0,.98,0,.2,.8,1,0,.45],[6.75,1.75,0,.98,0,.2,.6,1,0,.5],[7.3,0,.06,.93,0,0,0,1,1,.9],[7.75,0,.06,.93,0,0,0,1,1,.9],
+    [8.35,.15,.05,1.12,-1.2,.1,.1,1,-.9,.7],[8.75,.15,.05,1.15,-1.2,.16,.1,1,-.9,.7],
+    [9.45,0,0,1,0,0,0,0,-.45,.45],[10.45,0,0,1,0,0,0,0,-.55,.3],[11.45,0,0,1,0,0,0,0,-.25,.45],[12.45,0,0,1,0,0,0,0,-.85,.2],
+    [13.45,2.35,.05,.72,-.3,.35,.4,1,.2,.55],[14.45,0,0,1,0,0,0,0,.3,.75],[16,0,0,1,0,0,0,0,.3,.75]];
+  // camera, per story position: it orbits the subject while the subject keeps its place in the frame
+  //           P     dist   az    el
+  const CK=[[-1,9.4,-.16,.03],[.5,9.4,-.16,.03],[1.6,9,.14,-.02],[2.4,7.5,-.24,.07],[2.95,7.3,.08,.04],[3.75,7.7,.36,-.04],
+    [4.55,8.6,.22,.02],[5.55,8.6,-.22,.02],[6.55,8.6,.2,.02],[7.3,10.4,0,0],[7.85,9.5,0,0],[8.5,9.2,.04,-.12],
+    [9.45,9,0,0],[10.45,9,-.1,.03],[11.45,9.2,.1,0],[12.45,9.6,0,.02],[13.45,8.8,-.18,.05],[14.45,9,.05,0],[16,9,.05,0]];
+  const key=new Float32Array(10), ck=new Float32Array(4);
+  function keys(Tb,out,P){let i=0;while(i<Tb.length-2&&P>=Tb[i+1][0])i++;const a=Tb[i],b=Tb[i+1],f=ss(a[0],b[0],P);for(let j=1;j<a.length;j++)out[j]=lerp(a[j],b[j],f)}
+
+  const cx=new Float32Array(NU*3), sx=new Float32Array(NU*3), wd=new Float32Array(NU), thk=new Float32Array(NU);
+  const orbPos=[0,1,2].map(()=>new THREE.Vector3(0,0,20)), hist=new Float32Array(3*TR*3), sample=new THREE.Vector3(), tmp=new THREE.Vector3();
+  const trailC=[[.871,.361,.205],[.85,.9,1],[.584,.328,.807]];
+  let first=true, smx=0,smy=0,velS=0;
+
+  function frame(dt){
+    const t=S.t,P=S.Pd; uT.value=t; keys(K,key,P); keys(CK,ck,P);
+    const mob=small(), kx=key[1],ky=key[2],ks=key[3],krx=key[4],kry=key[5],sway=key[6],objW=key[7];
+    const s=ks*(mob?clamp(vw/5.1,.4,.78):Math.min(1,vw/8.2)), px=mob?0:kx*Math.min(1.12,vw/10);
+    const py=ky+(mob&&objW>0?((P>6.9&&P<8.2)||P>12?0:.62):0);
+    const e4=1-Math.exp(-dt*4);smx+=(S.mx-smx)*e4;smy+=(S.my-smy)*e4;velS+=(clamp(S.vel,-1.6,1.6)-velS)*(1-Math.exp(-dt*5));
+    const look=STATIC?0:S.enter, ptr=S.ptr*look;
+    const ry=kry+sway*.55*Math.sin(t*.17)+smx*.12*objW, rx=krx+sway*.2*Math.sin(t*.13+1)+smy*.08*objW;
+    const cyy=Math.cos(ry),syy=Math.sin(ry),cxx=Math.cos(rx),sxx=Math.sin(rx);
+    const scaleAll=lerp(1,s,objW);
+    const rot=(a,j)=>{const x=a[j],y=a[j+1],z=a[j+2],x1=x*cyy+z*syy,z1=-x*syy+z*cyy;a[j]=x1;a[j+1]=y*cxx-z1*sxx;a[j+2]=y*sxx+z1*cxx};
+    const ptrX=smx*vw*.5,ptrY=-smy*vh*.5, follow=1-ss(.55,1.4,P), enter=S.enter;
+
+    for(let k=0;k<NK;k++){
+      const g=Math.floor(k/PER), q=k/(NK-1);
+      const toKnot=clamp((P-1.72-q*.12)/.6), untangle=clamp((P-(4.12+g))/.78), toCalm=clamp((P-8.75-q*.1)/.6);
+      let sa=null,sb=null,sf=0;
+      if(P>=9.5){const x=Math.min(P-9,5.999),si=Math.floor(x),fr=x-si,tw=clamp((fr-.5-q*.1)/.38);sa=SEQ[si];sb=SEQ[Math.min(5,si+1)];sf=si<5?tw:0}
+      for(let i=0;i<NU;i++){const u=i/(NU-1);
+        let a,b,f;
+        if(sa){a=sa;b=sb;f=ss(0,1,clamp(sf*1.4-u*.4))}
+        else if(toKnot<1){a=F.soar;b=F.tangle;f=ss(0,1,clamp(toKnot*1.5-(1-u)*.5))}
+        else if(toCalm>0){a=F.ring;b=F.calm;f=ss(0,1,clamp(toCalm*1.4-(.5-Math.abs(u-.5))*.8))}
+        else{a=F.tangle;b=F.ring;f=ss(0,1,clamp(untangle*1.6-u*.6))}
+        if(f<1)a(u,k,i,gA,t);if(f>0)b(u,k,i,gB,t);
+        for(let j=0;j<8;j++)o[j]=f<=0?gA[j]:f>=1?gB[j]:lerp(gA[j],gB[j],f);
+        // scroll speed sends a ripple down the ribbon
+        const rp=velS*.17*Math.sin(u*15-t*5+k*.5);o[1]+=rp*(1-objW*.55);o[2]+=rp*.8;
+        // at the opening, the ribbon leans gently towards the cursor
+        if(follow>0&&ptr>0){const dx=o[0]-ptrX,w=Math.exp(-dx*dx/2.4)*.32*follow*ptr;o[1]+=(ptrY-o[1])*w;o[2]+=w*.9}
+        const j=i*3;cx[j]=o[0];cx[j+1]=o[1];cx[j+2]=o[2];sx[j]=o[3];sx[j+1]=o[4];sx[j+2]=o[5];
+        rot(cx,j);rot(sx,j);
+        cx[j]=cx[j]*scaleAll+px*objW;cx[j+1]=cx[j+1]*scaleAll+py*objW;cx[j+2]*=scaleAll;
+        if(enter<1)cx[j+1]-=(1-ss(0,.8,enter*1.3-u*.3))*1.2;                     // the sweep-in rises from below
+        if(ptr>0&&follow<1){const dx=cx[j]-ptrX,dy=cx[j+1]-ptrY,e=Math.exp(-(dx*dx+dy*dy)/.9)*.2*ptr*(1-follow);cx[j]+=dx*e;cx[j+1]+=dy*e;cx[j+2]+=e*1.6}
+        const ends=lerp(Math.pow(Math.max(0,Math.sin(Math.PI*u)),.35),1,ss(.72,1,untangle)*objW), rv=ss(0,.12,enter*1.12-u);
+        wd[i]=o[6]*scaleAll*ends*rv;thk[i]=o[7]*Math.min(1,rv*ends+.05)*(rv>0?1:0);
+      }
+      const lit0=1-.93*ss(1.85,2.4,P), pod=P<7?.1*ss(3.1,3.5,P)+.12*ss(3.3,3.7,P)+.14*ss(3.5,3.9,P):0, own=ss(4.15+g,4.9+g,P);
+      const energy=Math.max(lit0,pod,own);
+      let p0=0,p1=1,p2=0;
+      for(let i=0;i<NU;i++){const j=i*3,a=Math.max(0,i-1)*3,b=Math.min(NU-1,i+1)*3;
+        let tx=cx[b]-cx[a],ty=cx[b+1]-cx[a+1],tz=cx[b+2]-cx[a+2],l=Math.hypot(tx,ty,tz)||1e-5;tx/=l;ty/=l;tz/=l;
+        let x=sx[j]+p0*.35,y=sx[j+1]+p1*.35,z=sx[j+2]+p2*.35,d=x*tx+y*ty+z*tz;x-=d*tx;y-=d*ty;z-=d*tz;l=Math.hypot(x,y,z);
+        if(l<1e-3){x=p0;y=p1;z=p2;l=Math.hypot(x,y,z)||1}x/=l;y/=l;z/=l;p0=x;p1=y;p2=z;
+        const r0=(k*3*NU+i)*4,r1=r0+NU*4,r2=r1+NU*4;
+        data[r0]=cx[j];data[r0+1]=cx[j+1];data[r0+2]=cx[j+2];data[r0+3]=wd[i]+.0002;
+        data[r1]=x;data[r1+1]=y;data[r1+2]=z;data[r1+3]=thk[i];
+        data[r2]=ty*z-tz*y;data[r2+1]=tz*x-tx*z;data[r2+2]=tx*y-ty*x;
+        // stalled work flickers; delivered work holds steady
+        const fl=STATIC?0:ss(1.9,2.4,P)*(1-own)*.1*Math.max(0,Math.sin(i/(NU-1)*31+t*1.7+k*2)*Math.sin(t*.9+k));
+        data[r2+3]=energy+fl;
+      }
+    }
+    tex.needsUpdate=true;
+
+    /* three points of light: enter the knot, lead their strands out, then ride the finished ring */
+    const podSec=ss(12.55,13.05,P)*(1-ss(13.75,14.2,P));
+    for(let n=0;n<3;n++){
+      const inn=ss(3.02+n*.18,3.5+n*.18,P), on=ss(4.05+n,4.25+n,P), out=ss(8.8,9.3,P);
+      const side=n===1?1:-1, an=t*(.35+.08*n)+n*2.1;
+      tmp.set(Math.cos(an)*.62,Math.sin(an*1.3)*.5,Math.sin(an)*.62).multiplyScalar(s);tmp.x+=px;tmp.y+=py;
+      const sw=Math.sin(inn*Math.PI);
+      orbPos[n].set(lerp(side*vw*.62,tmp.x,inn),lerp(1.7-n*.5,tmp.y,inn)+sw*.7,lerp(2.5,tmp.z,inn)+sw*.6);
+      if(on>0){const k=n*PER+Math.floor(PER/2);let u=clamp((P-(4.12+n))/.78);u=u<1?u:(t*.03+n*.33)%1;const fi=u*(NU-1),i=Math.floor(fi),f=fi-i,r=(k*3*NU+i)*4,r_=(k*3*NU+Math.min(NU-1,i+1))*4;
+        sample.set(lerp(data[r],data[r_],f),lerp(data[r+1],data[r_+1],f),lerp(data[r+2],data[r_+2],f)+.05);orbPos[n].lerp(sample,on)}
+      let I=inn*(1-.55*ss(6.95,7.3,P))*(1-out*.75);
+      I=Math.max(I,podSec*(S.hot<0?.95:S.hot===n?1.5:.3));
+      orbP[n].value.copy(orbPos[n]);orbI[n].value=I;
+      for(let j=TR-1;j>=0;j--){const a=(n*TR+j)*3,e=first||!j?1:1-Math.exp(-dt*38);
+        for(let d=0;d<3;d++){const tg=j?hist[a-3+d]:orbPos[n].getComponent(d);hist[a+d]+=(tg-hist[a+d])*e;tp.array[a+d]=hist[a+d]}
+        const f=1-j/TR,b=(n*TR+j)*4,c=trailC[n],m=(j?.16*f*f:1.1)*I;
+        tq.array[b]=c[0]*m;tq.array[b+1]=c[1]*m;tq.array[b+2]=c[2]*m;tq.array[b+3]=I>.001?(j?.12+.22*f:.85)*(mob?.75:1):0}
+    }
+    first=false;tp.needsUpdate=true;tq.needsUpdate=true;
+    uForm.value.set(px*objW,lerp(vw,4.6*s,objW),lerp(.16,.34,objW*(1-ss(4.4,6.9,P)))-.12*ss(6.9,7.4,P)*(P<12?1:0));uDense.value=lerp(.62,.34,objW);
+    uGlow.value=key[8]; uBeam.value=key[9];
+    uDeep.value=1-.65*ss(1.8,2.4,P)+.65*ss(4.2,7.3,P);
+    uDrift.value=P*.05;
+    if(bloomN)bloomN.strength.value=.34+.2*ss(6.9,7.4,P)*(1-ss(8.2,8.8,P));
+
+    // camera: orbit the subject; a view offset keeps the subject where a straight-on lens would place it
+    const cxo=px*objW, cyo=py*objW, dist=ck[1], az=ck[2]*(mob?.6:1)+smx*.06*look, el=ck[3]-smy*.04*look;
+    cam.position.set(cxo+dist*Math.sin(az)*Math.cos(el),cyo+dist*Math.sin(el),dist*Math.cos(az)*Math.cos(el));
+    cam.lookAt(cxo,cyo,0);
+    cam.setViewOffset(Wpx,Hpx,-cxo/(vw/2)*Wpx/2,cyo/(vh/2)*Hpx/2,Wpx,Hpx);
+    uPan.value=az; uFocus.value=dist;
+    if(pipeline)pipeline.render();else renderer.render(scene,cam);
+  }
+
+  /* ---------- keep 60fps: step quality down if frames run long ---------- */
+  let tier=0,acc=0,cnt=-40,late=0; // cnt<0: ignore warm-up and the recompile after each change
+  function govern(ms){ if(ms>200||++cnt<=0)return; acc+=ms;late+=ms>25; if(cnt<60)return; const avg=acc/cnt,slow=late/cnt;acc=cnt=late=0; api.avg=avg;
+    if(!pinned&&slow>.1&&tier<3){tier++;cnt=-40;
+      if(tier===1&&pipeline){pipeline.outputNode=outs[1];pipeline.needsUpdate=true;return}   // depth of field first: dearest, least missed
+      if(tier<3)dpr=Math.min(dpr,1.0);else{dpr=Math.min(dpr,.85);pipeline=null}
+      size()}}
+
+  const api={frame,size,govern,renderer,mobile,avg:0,get tier(){return tier},backend:renderer.backend.isWebGPUBackend?'WebGPU':'WebGL2',
+    dispose(){[geo,mat,depthMat,orbM,dustM,tex].forEach(x=>x?.dispose());[bloomN,dofN,scenePass,pipeline].forEach(x=>x?.dispose?.());renderer.dispose();renderer.domElement.remove()}};
+  size(); frame(.016); onProgress(.95);
+  return api;
+}
+
+/* ======================================================================
+   Loader, entry, loop
+   ====================================================================== */
+let world=null;
+const ease=(dur,fn,done)=>{const a=performance.now();(function f(){const k=clamp((performance.now()-a)/dur);fn(k);k<1?requestAnimationFrame(f):done&&done()})()};
+
+let last=0,running=false,cueOn=false;
+function tick(now){const raw=(now-last)/1000;last=now;const dt=Math.min(.05,Math.max(.001,raw));S.t+=dt;
+  const p=S.P;S.P=rawP();S.vel=(S.P-p)/dt;                                  // native scroll, damped for the scene and the words
+  S.Pd=Math.abs(S.P-S.Pd)>2?S.P:S.Pd+(S.P-S.Pd)*(1-Math.exp(-dt*7));
+  if(S.touch)S.ptr=Math.max(0,1-(S.t-S.touch)/1.4);
+  layoutText(S.Pd);ruler(S.P);
+  const cue=S.enter>.6&&S.Pd<.1;if(cue!==cueOn){cueOn=cue;root.classList.toggle('cue-on',cue)}
+  if(world){try{world.frame(dt);world.govern(raw*1000)}catch(err){fail(err)}}
+}
+function loop(on){if(on===running)return;running=on;last=performance.now();if(on)requestAnimationFrame(function f(n){if(!running)return;tick(n);requestAnimationFrame(f)})}
+function fail(err){console.warn('3D unavailable, showing the ribbon image instead.',err);try{world?.dispose()}catch{}world=null;root.classList.add('no3d')}
+
+addEventListener('pointermove',e=>{S.mx=e.clientX/innerWidth*2-1;S.my=e.clientY/innerHeight*2-1;if(e.pointerType==='mouse'){S.ptr=1;S.touch=0}else S.touch=S.t||1e-3},{passive:true});
+addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){S.mx=e.clientX/innerWidth*2-1;S.my=e.clientY/innerHeight*2-1;S.touch=S.t||1e-3}},{passive:true});
+document.addEventListener('pointerleave',()=>{if(!S.touch)S.ptr=0});
+const onResize=()=>{measure();if(world){world.size();if(STATIC)world.frame(.016)}};
+addEventListener('resize',onResize);
+if('ResizeObserver' in window)new ResizeObserver(()=>measure()).observe(document.body);
+document.addEventListener('visibilitychange',()=>{if(!STATIC)loop(!document.hidden)});
+addEventListener('pagehide',e=>{if(!e.persisted){loop(false);world?.dispose();world=null}});
+
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('3D load timed out')),ms))]);
+const afterPaint=f=>{const go=()=>('requestIdleCallback' in window?requestIdleCallback(f,{timeout:400}):setTimeout(f,60));document.readyState==='complete'?go():addEventListener('load',go,{once:true})};
+
+measure();ruler(0);
+if(STATIC){
+  addEventListener('scroll',()=>ruler(rawP()),{passive:true});
+  S.t=4;S.P=S.Pd=.6;
+  afterPaint(()=>createWorld($('#stage'),()=>{}).then(w=>{world=w;w.frame(.016);$('#stage').classList.add('on')}).catch(fail));
+}else{
+  const skip=params.has('enter');
+  let target=.06,shown=0,done=false;const count=$('#count'),load=$('#load'),bump=v=>target=Math.max(target,v);
+  document.fonts.ready.then(()=>{bump(.14);measure()});
+  afterPaint(()=>withTimeout(createWorld($('#stage'),bump),25000).then(w=>{world=w;$('#stage').classList.add('on')}).catch(fail).then(()=>bump(1)));
+  loop(true);
+  const enter=()=>{if(done)return;done=true;load.classList.add('done');if(skip){S.enter=1;return}ease(2600,k=>{S.enter=k*k*(3-2*k)})};
+  if(skip)enter();
+  (function c(){if(done)return;shown=Math.min(target,shown+Math.max(.0022,(target-shown)*.05));count.textContent=Math.round(shown*100);
+    if(shown<1)return requestAnimationFrame(c);setTimeout(enter,300)})();
+}
+window.__mb={S,N:NB,loop,tick,get world(){return world},goTo,measure}; // used by the screenshot and performance checks
+</script>
+</body>
+</html>

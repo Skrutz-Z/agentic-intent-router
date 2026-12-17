@@ -13,5 +13,6 @@ export default defineConfig({
     channel: "chrome",
     headless: true,
     deviceScaleFactor: 1,
+    launchOptions: { args: ["--enable-unsafe-webgpu", "--use-angle=d3d11"] },
   },
 });

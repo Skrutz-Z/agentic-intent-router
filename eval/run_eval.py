@@ -245,6 +245,7 @@ def main() -> None:
     out.write_text(md, encoding="utf-8")
     if args.json:
         Path(args.json).write_text(json.dumps(res, indent=2), encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles default to cp1252
     print(md)
 
 

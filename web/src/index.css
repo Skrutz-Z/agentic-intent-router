@@ -75,8 +75,8 @@
   --sidebar: rgba(8, 35, 64, 0.92);
   --panel: var(--mb-panel-bg);
   --panel-border: var(--mb-panel-border);
-  --bar-from: rgba(7, 22, 41, 0.95);
-  --bar-to: rgba(7, 22, 41, 0);
+  --bar-from: #002242; /* the official logo's field colour, so the logo sits seamlessly */
+  --bar-to: rgba(0, 34, 66, 0);
   --scrim: rgba(7, 22, 41, 0.75);
   --scrim-idle: rgba(7, 22, 41, 0.18);
 }
@@ -244,15 +244,24 @@
     background: var(--mb-accent-gradient);
   }
   .mb-bar {
+    position: relative;
     height: var(--mb-bar-h-mobile);
-    background: linear-gradient(180deg, var(--bar-from) 0%, var(--bar-from) 55%, var(--bar-to) 100%);
+    background: var(--bar-from); /* solid behind the logo so its field never shows as a box */
+  }
+  .mb-bar::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 18px;
+    background: linear-gradient(180deg, var(--bar-from), var(--bar-to)); /* the navy fade, below the bar */
+    pointer-events: none;
   }
   @media (min-width: 768px) {
     .mb-bar { height: var(--mb-bar-h); }
   }
   .mb-bar[data-strip="true"] {
-    --bar-from: var(--mb-navy-900);
-    --bar-to: var(--mb-navy-900);
+    --bar-from: #002242;
+    --bar-to: #002242;
     color: #fff;
   }
   .mb-serif {
@@ -263,8 +272,39 @@
 }
 
 .mb-static-bg {
+  /* static fallback when 3D is unavailable: the pre-rendered ribbon frame, then a pure-CSS gradient */
   background:
+    url("/ribbon-still.webp") center / cover no-repeat,
     radial-gradient(60% 50% at 70% 20%, rgba(59, 145, 206, 0.35), transparent 70%),
     radial-gradient(50% 45% at 20% 80%, rgba(167, 106, 208, 0.22), transparent 70%),
     linear-gradient(180deg, #0d3157 0%, var(--mb-navy-800) 45%, #030b16 100%);
+}
+
+/* Keeps the welcome copy at AA contrast wherever a ribbon passes behind it. */
+.mb-copy-halo {
+  position: relative;
+  isolation: isolate;
+}
+.mb-copy-halo::before {
+  content: "";
+  position: absolute;
+  inset: -18% -12%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--halo, rgba(7, 22, 41, 0.78)), transparent);
+  pointer-events: none;
+}
+:root:not(.dark) .mb-copy-halo {
+  --halo: rgba(255, 255, 255, 0.85);
+}
+.mb-copy-halo h1,
+.mb-copy-halo p {
+  text-shadow: 0 1px 12px var(--halo, rgba(7, 22, 41, 0.78));
+}
+
+/* The official logo is used exactly as supplied (a JPEG on #002242 with built-in padding). It is
+   sized to the bar height (it cannot be cropped), and "lighten" lets its navy field melt into the
+   navy bar without altering the file. In the light theme the bar becomes a navy strip. */
+.mb-logo {
+  mix-blend-mode: lighten;
 }

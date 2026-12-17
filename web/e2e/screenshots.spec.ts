@@ -5,6 +5,8 @@ const OUT = process.env.SHOT_DIR ?? "../docs/screenshots";
 const REVIEWER = process.env.SHOT_REVIEWER_KEY ?? "";
 const WIDTHS = [375, 768, 1440] as const;
 const THEMES = ["light", "dark"] as const;
+const HOME = "/?frame=60"; // deterministic ribbon frame so screenshots are reproducible
+const FORMS = ["soar", "calm", "tangle", "ring", "braid"] as const;
 mkdirSync(OUT, { recursive: true });
 
 interface Problems {
@@ -22,7 +24,7 @@ async function boot(page: Page, theme: string, opts: { configured?: boolean } = 
       if (configured) {
         localStorage.setItem(
           "sb.settings",
-          JSON.stringify({ provider: "mock", model: "demo-large", routerModel: "", baseUrl: "", redactPii: true, showIntent: true, theme, maxTokens: 1024 }),
+          JSON.stringify({ provider: "mock", model: "demo-large", routerModel: "", baseUrl: "", redactPii: true, showIntent: true, theme, maxTokens: 1024, background: "animated" }),
         );
       } else {
         localStorage.setItem("sb.settings", JSON.stringify({ theme }));
@@ -33,6 +35,7 @@ async function boot(page: Page, theme: string, opts: { configured?: boolean } = 
 }
 
 async function check(page: Page, name: string, problems: Problems) {
+  await page.waitForFunction(() => (window as unknown as { __mb?: { ready: boolean } }).__mb?.ready, null, { timeout: 30_000 });
   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null)))); // let entrance motion settle
   await page.waitForTimeout(100);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -60,21 +63,21 @@ for (const theme of THEMES) {
 
       test("empty state", async ({ page }) => {
         await boot(page, theme);
-        await page.goto("/");
+        await page.goto(HOME);
         await expect(page.getByRole("heading", { name: "What can I route for you?" })).toBeVisible();
         await check(page, `empty-${theme}-${width}`, problems);
       });
 
       test("setup needed", async ({ page }) => {
         await boot(page, theme, { configured: false });
-        await page.goto("/");
+        await page.goto(HOME);
         await expect(page.getByText("Add your own API key to start")).toBeVisible();
         await check(page, `error-setup-${theme}-${width}`, problems);
       });
 
       test("chat with code and table", async ({ page }) => {
         await boot(page, theme);
-        await page.goto("/");
+        await page.goto(HOME);
         await send(page, "Write a Python function that returns the 3 most common words in a text");
         await send(page, "Now compare three team chat plans in a table: seats, price and support");
         await expect(page.locator("table")).toBeVisible();
@@ -86,7 +89,7 @@ for (const theme of THEMES) {
 
       test("approval card", async ({ page }) => {
         await boot(page, theme);
-        await page.goto("/");
+        await page.goto(HOME);
         await send(page, "Schedule a 30 minute meeting with the design team tomorrow at 3pm about the launch");
         await expect(page.getByRole("region", { name: "Approval required" })).toBeVisible();
         await page.getByRole("region", { name: "Approval required" }).scrollIntoViewIfNeeded();
@@ -95,7 +98,7 @@ for (const theme of THEMES) {
 
       test("provider error", async ({ page }) => {
         await boot(page, theme);
-        await page.goto("/");
+        await page.goto(HOME);
         await send(page, "Please fail the mock provider now");
         await expect(page.getByRole("alert")).toBeVisible();
         await check(page, `error-provider-${theme}-${width}`, problems);
@@ -103,7 +106,7 @@ for (const theme of THEMES) {
 
       test("settings", async ({ page }) => {
         await boot(page, theme);
-        await page.goto("/");
+        await page.goto(HOME);
         await page.getByRole("button", { name: "Settings" }).first().click();
         await expect(page.getByRole("dialog")).toBeVisible();
         await expect(page.getByLabel("Chat model")).toBeVisible();
@@ -112,9 +115,9 @@ for (const theme of THEMES) {
 
       test("review dashboard", async ({ page }) => {
         await boot(page, theme);
-        await page.goto("/");
+        await page.goto(HOME);
         await send(page, "Schedule a 30 minute meeting with the design team tomorrow at 3pm about the launch");
-        await page.goto("/review");
+        await page.goto("/review?frame=60");
         await expect(page.getByRole("article").first()).toBeVisible();
         await page.getByRole("button", { name: "Verify chain" }).click();
         await expect(page.getByText("Chain intact")).toBeVisible();
@@ -124,7 +127,7 @@ for (const theme of THEMES) {
       if (width === 375) {
         test("mobile sidebar", async ({ page }) => {
           await boot(page, theme);
-          await page.goto("/");
+          await page.goto(HOME);
           await send(page, "Summarize this: the quarterly report shows revenue up twelve percent and costs flat across all regions.");
           await page.getByRole("button", { name: "Open sidebar" }).click();
           await expect(page.getByRole("complementary", { name: "Chat history" })).toBeVisible();
@@ -133,4 +136,20 @@ for (const theme of THEMES) {
       }
     });
   }
+}
+
+for (const theme of THEMES) {
+  test.describe(`ribbons ${theme}`, () => {
+    for (const form of FORMS) {
+      test(`ribbon ${form}`, async ({ page }) => {
+        const problems: Problems = { console: [] };
+        page.on("pageerror", (e) => problems.console.push(String(e)));
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await boot(page, theme);
+        await page.goto(`/?frame=60&form=${form}${form === "ring" ? "&orbs=1" : ""}`);
+        await expect(page.getByRole("heading", { name: "What can I route for you?" })).toBeVisible();
+        await check(page, `ribbon-${form}-${theme}`, problems);
+      });
+    }
+  });
 }

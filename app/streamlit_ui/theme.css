@@ -1,0 +1,77 @@
+/* Momentuum blue for Streamlit. Colours, fonts and radii come from .streamlit/config.toml
+   (generated from design/tokens.json); this file only adds what the theme can't express:
+   pill buttons, panel cards, kicker labels and the focus ring. Stable data-testid selectors only. */
+
+:root {
+  --mb-ui: #2470b0;
+  --mb-ui-hover: #1c58c5;
+  --mb-blue-l: #6ca9df;
+  --mb-focus: #ffb800;
+  --mb-panel-bg: rgba(8, 35, 64, 0.8);
+  --mb-panel-border: rgba(211, 222, 235, 0.14);
+}
+
+/* pill buttons (primary = --ui, secondary = ghost) */
+[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-secondary"],
+[data-testid="stBaseButton-pills"] {
+  border-radius: 999px !important;
+  font-weight: 600;
+}
+[data-testid="stBaseButton-primary"]:hover {
+  background: var(--mb-ui-hover) !important;
+  border-color: var(--mb-ui-hover) !important;
+}
+[data-testid="stBaseButton-secondary"] {
+  background: transparent !important;
+}
+
+/* panel cards: bordered containers and chat messages */
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {
+  border-radius: 18px;
+}
+[data-testid="stChatMessage"] {
+  background: var(--mb-panel-bg);
+  border: 1px solid var(--mb-panel-border);
+  border-radius: 18px;
+  padding: 0.85rem 1rem;
+}
+
+/* focus ring: 3px --focus */
+:focus-visible,
+[data-testid="stBaseButton-primary"]:focus-visible,
+[data-testid="stBaseButton-secondary"]:focus-visible {
+  outline: 3px solid var(--mb-focus) !important;
+  outline-offset: 2px;
+}
+
+/* kicker labels and the text wordmark placeholder */
+.mb-kicker,
+[data-testid="stMarkdownContainer"] p.mb-kicker {
+  color: var(--mb-blue-l);
+  font-size: 0.75rem !important;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  margin: 0.75rem 0 0.25rem;
+  text-transform: uppercase;
+}
+.mb-wordmark {
+  font-family: "Anek Latin", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.mb-rule {
+  display: block;
+  width: 96px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ed7134, #a76ad0);
+  margin: 0.6rem 0 1rem;
+}
+.mb-footer {
+  color: #d3deeb;
+  font-size: 0.75rem;
+  opacity: 0.9;
+}

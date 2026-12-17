@@ -409,7 +409,7 @@ class ChatOrchestrator:
         return None
 
     # ------------------------------------------------------------------ the streamed run
-    async def run(
+    async def events(
         self,
         req: ChatRequest,
         user_id: str,
@@ -418,24 +418,25 @@ class ChatOrchestrator:
         max_tokens: int,
         is_disconnected: Any = None,
         prices: dict[str, tuple[float | None, float | None]] | None = None,
-    ) -> AsyncIterator[str]:
+    ) -> AsyncIterator[tuple[str, dict[str, Any]]]:
+        """The chat turn as structured (event, data) pairs. Used by the SSE endpoint and the Streamlit UI."""
         try:
             plan = await anyio.to_thread.run_sync(self.plan, req, user_id, provider, provider_id)
         except ProviderError as exc:
-            yield sse("error", exc.to_dict())
-            yield sse("done", {"status": "error"})
+            yield ("error", exc.to_dict())
+            yield ("done", {"status": "error"})
             return
         except InputRejected as exc:
-            yield sse("error", {"kind": "input", "message": exc.reason, "status": exc.status_code})
-            yield sse("done", {"status": "error"})
+            yield ("error", {"kind": "input", "message": exc.reason, "status": exc.status_code})
+            yield ("done", {"status": "error"})
             return
         for ev, data in plan.events:
-            yield sse(ev, data)
+            yield (ev, data)
 
         usage = plan.router_usage
         if plan.messages is None:  # blocked or clarification: the message is ready, no model call
-            yield sse("delta", {"text": plan.resp.message})
-            yield sse("done", {"status": plan.status.value, "request_id": plan.request_id, "review_id": plan.resp.review_id})
+            yield ("delta", {"text": plan.resp.message})
+            yield ("done", {"status": plan.status.value, "request_id": plan.request_id, "review_id": plan.resp.review_id})
             return
 
         text, checked_at, withheld, error = "", 0, False, None
@@ -450,7 +451,7 @@ class ChatOrchestrator:
                 if not chunk.text:
                     continue
                 text += chunk.text
-                yield sse("delta", {"text": chunk.text})
+                yield ("delta", {"text": chunk.text})
                 if len(text) - checked_at >= GUARD_EVERY_CHARS:
                     checked_at = len(text)
                     if guard.check(text, redact_pii=False).withheld:
@@ -461,21 +462,35 @@ class ChatOrchestrator:
                     break
         except ProviderError as exc:
             error = exc.kind.value
-            yield sse("error", exc.to_dict())
+            yield ("error", exc.to_dict())
 
         final = guard.check(text, redact_pii=req.redact_pii) if text else None
         flags = final.flags if final else []
         if final and (final.withheld or withheld):
             withheld = True
-            yield sse("replace", {"text": final.text if final.withheld else guard.check(text).text, "reason": "withheld"})
+            yield ("replace", {"text": final.text if final.withheld else guard.check(text).text, "reason": "withheld"})
         elif final and final.text != text:
-            yield sse("replace", {"text": final.text, "reason": "pii_redacted"})
+            yield ("replace", {"text": final.text, "reason": "pii_redacted"})
         usage = usage + stream_usage
         price = self.price(req.model, prices)
         cost = round((usage.input_tokens * price[0] + usage.output_tokens * price[1]) / 1_000_000, 6) if price else None
-        yield sse("usage", {"input_tokens": usage.input_tokens, "output_tokens": usage.output_tokens, "cost_usd": cost, "priced": price is not None})
+        yield ("usage", {"input_tokens": usage.input_tokens, "output_tokens": usage.output_tokens, "cost_usd": cost, "priced": price is not None})
         await anyio.to_thread.run_sync(self._complete, plan, final.text if final else "", flags, usage, cost, error, withheld)
         status = Status.NEEDS_APPROVAL.value if withheld else plan.status.value
         if withheld and plan.resp.review_id:
-            yield sse("approval", self._approval(plan, []))
-        yield sse("done", {"status": status, "request_id": plan.request_id, "review_id": plan.resp.review_id, "error": error})
+            yield ("approval", self._approval(plan, []))
+        yield ("done", {"status": status, "request_id": plan.request_id, "review_id": plan.resp.review_id, "error": error})
+
+    async def run(
+        self,
+        req: ChatRequest,
+        user_id: str,
+        provider: LLMProvider,
+        provider_id: str,
+        max_tokens: int,
+        is_disconnected: Any = None,
+        prices: dict[str, tuple[float | None, float | None]] | None = None,
+    ) -> AsyncIterator[str]:
+        """The same turn as server-sent events."""
+        async for ev, data in self.events(req, user_id, provider, provider_id, max_tokens, is_disconnected, prices):
+            yield sse(ev, data)

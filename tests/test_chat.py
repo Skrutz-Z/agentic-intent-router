@@ -13,6 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.chat import api as chat_api
+from app.chat import service as chat_service
 from app.container import Container
 from app.main import create_app
 from app.providers.base import ChatMessage, StreamChunk, Usage
@@ -71,14 +72,14 @@ def container(make_container: Callable[..., Container]) -> Container:
 def client(container: Container, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     RecordingProvider.sent = []
     RecordingProvider.reply = None
-    real = chat_api.build_provider
+    real = chat_service.build_provider
 
     def build(provider_id: str, key: str | None, **kw: Any) -> Any:
         if provider_id == "mock":
             return RecordingProvider(None, "mock://")
         return real(provider_id, key, **kw)
 
-    monkeypatch.setattr(chat_api, "build_provider", build)
+    monkeypatch.setattr(chat_service, "build_provider", build)
     with TestClient(create_app(container, start_health_thread=False), base_url="https://testserver") as tc:
         yield tc
 
@@ -273,7 +274,7 @@ def test_curated_fallback_when_listing_unsupported(client: TestClient, container
         return httpx.Response(404, json={"error": {"message": "not found"}})
 
     monkeypatch.setattr(
-        chat_api,
+        chat_service,
         "build_provider",
         lambda *a, **k: OpenAICompatProvider(None, "https://x.example.test/v1", provider_id="custom", transport=httpx.MockTransport(h)),
     )
@@ -316,7 +317,7 @@ def test_provider_key_never_appears_in_logs_responses_records_or_errors(
             key, "https://api.example.test/v1", provider_id="openai", transport=httpx.MockTransport(echo), async_transport=httpx.MockTransport(echo)
         )
 
-    monkeypatch.setattr(chat_api, "build_provider", build)
+    monkeypatch.setattr(chat_service, "build_provider", build)
     caplog.set_level(logging.DEBUG)
     headers = {"X-API-Key": USER_KEY, "X-Provider-Key": FAKE_KEY}
 

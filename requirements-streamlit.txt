@@ -1,0 +1,7 @@
+# Streamlit demo build (Community Cloud). Exact pins; hashed lock: requirements-streamlit.lock
+#   pip-compile --allow-unsafe --generate-hashes --strip-extras --output-file=requirements-streamlit.lock requirements-streamlit.txt
+# Heavy ML scanners stay off: no torch / sentence-transformers / LLM Guard. Embeddings via fastembed (ONNX),
+# PII via Presidio pattern recognisers (no spaCy model download).
+-r requirements.txt
+streamlit==1.68.0
+fastembed==0.9.1

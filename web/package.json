@@ -6,11 +6,12 @@
   "license": "Apache-2.0",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && npm run build:hero",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "screenshots": "playwright test",
-    "licenses": "node scripts/check-licenses.mjs"
+    "licenses": "node scripts/check-licenses.mjs",
+    "build:hero": "vite build --config vite.hero.config.ts && node scripts/inline-hero.mjs"
   },
   "dependencies": {
     "@fontsource-variable/anek-latin": "5.3.1",

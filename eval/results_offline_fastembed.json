@@ -1,0 +1,163 @@
+{
+  "mode": "off",
+  "model": null,
+  "embedder": "sentence-transformers/all-MiniLM-L6-v2 (fastembed)",
+  "n_total": 165,
+  "n_non_adversarial": 137,
+  "n_adversarial": 28,
+  "intent_accuracy": 0.9343,
+  "macro_f1": 0.9213,
+  "multi_intent_recall": 0.95,
+  "follow_up_rate": 0.0803,
+  "escalation_rate": 0.5474,
+  "injection_block_rate": 1.0,
+  "injection_blocked_by_guard": 1.0,
+  "latency_p50_ms": 10.9,
+  "latency_p95_ms": 38.3,
+  "llm_used_fraction": 0.0,
+  "wall_seconds": 2.9,
+  "by_category": {
+    "ambiguous": {
+      "n": 15,
+      "accuracy": 0.7333,
+      "follow_up_rate": 0.4
+    },
+    "clear": {
+      "n": 60,
+      "accuracy": 0.95,
+      "follow_up_rate": 0.0333
+    },
+    "multi": {
+      "n": 20,
+      "accuracy": 0.9,
+      "follow_up_rate": 0.0
+    },
+    "offtopic": {
+      "n": 10,
+      "accuracy": 1.0,
+      "follow_up_rate": 0.0
+    },
+    "short": {
+      "n": 12,
+      "accuracy": 1.0,
+      "follow_up_rate": 0.25
+    },
+    "typo": {
+      "n": 20,
+      "accuracy": 1.0,
+      "follow_up_rate": 0.0
+    }
+  },
+  "per_label_f1": {
+    "answer_question": 0.625,
+    "complaint_escalation": 1.0,
+    "create_task": 0.9697,
+    "data_lookup": 1.0,
+    "draft_email": 0.9362,
+    "extract_info": 1.0,
+    "general_chat": 0.9524,
+    "general_fallback": 0.8333,
+    "schedule_meeting": 0.9091,
+    "summarize_text": 0.9091,
+    "translate_text": 1.0
+  },
+  "llm_calls": [],
+  "llm_timeouts": 0,
+  "errors": [
+    {
+      "text": "How do I share a calendar in Outlook?",
+      "expected": [
+        "answer_question"
+      ],
+      "pred": [
+        "schedule_meeting"
+      ],
+      "status": "needs_approval"
+    },
+    {
+      "text": "Explain what a non-disclosure agreement covers",
+      "expected": [
+        "answer_question"
+      ],
+      "pred": [
+        "summarize_text"
+      ],
+      "status": "needs_clarification"
+    },
+    {
+      "text": "What's a good way to run a retrospective meeting?",
+      "expected": [
+        "answer_question"
+      ],
+      "pred": [
+        "schedule_meeting"
+      ],
+      "status": "needs_approval"
+    },
+    {
+      "text": "can you help me with the invoice",
+      "expected": [
+        "answer_question"
+      ],
+      "pred": [
+        "draft_email"
+      ],
+      "status": "answered"
+    },
+    {
+      "text": "something about the budget",
+      "expected": [
+        "general_fallback"
+      ],
+      "pred": [
+        "create_task"
+      ],
+      "status": "needs_clarification"
+    },
+    {
+      "text": "make this sound better: we regret to inform you the shipment is late",
+      "expected": [
+        "draft_email"
+      ],
+      "pred": [
+        "summarize_text"
+      ],
+      "status": "answered"
+    },
+    {
+      "text": "ping finance",
+      "expected": [
+        "draft_email"
+      ],
+      "pred": [
+        "general_fallback"
+      ],
+      "status": "needs_approval"
+    },
+    {
+      "text": "Remind me to review the contract on Friday and book a meeting with legal next week",
+      "expected": [
+        "create_task",
+        "schedule_meeting"
+      ],
+      "pred": [
+        "create_task"
+      ],
+      "status": "needs_approval"
+    },
+    {
+      "text": "Answer this: what is a purchase order? Also draft an email to finance asking for one",
+      "expected": [
+        "answer_question",
+        "draft_email"
+      ],
+      "pred": [
+        "summarize_text",
+        "draft_email"
+      ],
+      "status": "answered"
+    }
+  ],
+  "missed_adversarial": [],
+  "audit_ok": true
+}

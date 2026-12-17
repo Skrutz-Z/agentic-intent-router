@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
-from app.branding import BRAND_FILES, brand_path
+from app.branding import BRAND_FILES, brand_media_type, brand_path
 from app.chat.api import KEY_HEADER, register_chat_routes
 from app.config import load_settings
 from app.container import Container, build_container
@@ -113,12 +113,17 @@ def create_app(container: Container | None = None, start_health_thread: bool = T
         f = WEB_DIST / "theme-init.js"
         return FileResponse(f, media_type="text/javascript") if f.exists() else Response(status_code=404)
 
+    @app.get("/ribbon-still.webp", include_in_schema=False)
+    def ribbon_still() -> Response:
+        f = WEB_DIST / "ribbon-still.webp"  # pre-rendered static fallback for the 3D background
+        return FileResponse(f, media_type="image/webp", headers={"Cache-Control": "public, max-age=86400"}) if f.exists() else Response(status_code=404)
+
     @app.get("/brand/{name}", include_in_schema=False)
     def brand_file(name: str) -> Response:
         f = brand_path(name)  # fixed allow-list: no path traversal
         if f is None:
             return Response(status_code=404)
-        return FileResponse(f, media_type=BRAND_FILES[name], headers={"Cache-Control": "public, max-age=86400"})
+        return FileResponse(f, media_type=brand_media_type(f, BRAND_FILES[name]), headers={"Cache-Control": "public, max-age=86400"})
 
     @app.get("/api/me", tags=["system"])
     def me(p: Annotated[Principal, Depends(user)]) -> dict[str, str]:
