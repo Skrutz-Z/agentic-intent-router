@@ -9,6 +9,7 @@ import streamlit as st
 from app.streamlit_ui import core
 
 c = core.get_container()
+core.quiet_background()
 
 st.markdown('<p class="mb-kicker">Compliance</p>', unsafe_allow_html=True)
 st.title("Audit log")

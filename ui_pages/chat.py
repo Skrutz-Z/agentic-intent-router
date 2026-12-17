@@ -66,6 +66,8 @@ def render_reply(m: dict, idx: int, last: bool) -> None:
 
 
 # ---------------------------------------------------------------- welcome
+if ss.chat or ss.get("pending"):
+    core.quiet_background()  # once a conversation starts, the background gets out of the way
 if not ss.chat:
     hero.render(animated=ss.ribbons)
     st.markdown(f"{conf.branding.tagline} I work out what you mean, ask at most one question, and hold actions for approval.")
@@ -87,6 +89,7 @@ for i, m in enumerate(ss.chat):
 prompt = st.chat_input("Ask anything. Several requests in one message is fine.", max_chars=conf.limits.max_input_chars)
 if prompt:
     queue(prompt)
+    core.quiet_background()
 
 # ---------------------------------------------------------------- one turn
 text = ss.pop("pending", None)

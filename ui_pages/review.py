@@ -7,6 +7,7 @@ import streamlit as st
 from app.streamlit_ui import cards, core
 
 c = core.get_container()
+core.quiet_background()
 
 st.markdown('<p class="mb-kicker">Human in the loop</p>', unsafe_allow_html=True)
 st.title("Review queue")

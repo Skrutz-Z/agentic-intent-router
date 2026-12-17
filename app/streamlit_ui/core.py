@@ -60,18 +60,27 @@ def _esc(s: str) -> str:
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 
+_BG_IMAGE = 'image-set(url("/app/static/ribbon-bg@1x.webp") 1x, url("/app/static/ribbon-bg@2x.webp") 2x) center bottom / cover fixed no-repeat'
+
+
+def _background(scrim: str) -> str:
+    return f'[data-testid="stApp"]{{background:{scrim},{_BG_IMAGE},#071629;}}'
+
+
 def inject_css(background: bool) -> None:
     """Theme CSS once per run, plus the still ribbon background (light navy scrim; text gets its own panels)."""
     css = CSS.read_text(encoding="utf-8")
     if background and (STATIC / "ribbon-bg@1x.webp").exists():
-        css += (
-            '\n[data-testid="stApp"]{background:'
-            # light scrim so the ribbons read across the page; text sits on its own darker panels (theme.css)
-            "linear-gradient(180deg, rgba(7,22,41,.50) 0%, rgba(7,22,41,.28) 45%, rgba(7,22,41,.42) 100%),"
-            'image-set(url("/app/static/ribbon-bg@1x.webp") 1x, url("/app/static/ribbon-bg@2x.webp") 2x) center bottom / cover fixed no-repeat,'
-            "#071629;}"
-        )
+        # welcome look: light scrim so the ribbons read across the page
+        css += "\n" + _background("linear-gradient(180deg, rgba(7,22,41,.50) 0%, rgba(7,22,41,.28) 45%, rgba(7,22,41,.42) 100%)")
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)  # our own static stylesheet
+
+
+def quiet_background() -> None:
+    """Reading pages (an active chat, Review, Audit): the ribbons drop to a faint hint so replies have a calm
+    backdrop. Emitted after inject_css, so this later rule wins."""
+    if st.session_state.get("ribbons", True) and (STATIC / "ribbon-bg@1x.webp").exists():  # honours the sidebar toggle
+        st.markdown(f"<style>{_background('linear-gradient(rgba(7,22,41,.93), rgba(7,22,41,.93))')}</style>", unsafe_allow_html=True)
 
 
 def user_id() -> str:
