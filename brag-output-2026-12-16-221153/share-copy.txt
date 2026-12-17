@@ -1,0 +1,1 @@
+Say it once. It routes the rest. Momentuum blue · Intent Router splits one message into separate requests, asks at most one question, and holds every real action for a human, with personal data redacted before it reaches the model and each decision on a hash-chained audit log. Bring your own key; the background shows what the router is thinking.
