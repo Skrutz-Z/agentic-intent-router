@@ -97,6 +97,15 @@ if text:
     if not ss.get("model"):
         st.warning("Choose a provider, add your key and pick a model in the sidebar first.")
         st.stop()
+    if len(text) > conf.limits.max_input_chars:  # chat_input caps typing; this also covers anything else
+        st.warning(f"That message is too long. The limit is {conf.limits.max_input_chars:,} characters.")
+        st.stop()
+    wait = core.rate_check()
+    if wait:
+        limit, window = core.rate_limit()
+        st.warning(f"You've sent {limit} messages in {window // 60} minutes, the demo limit. Try again in {max(1, round(wait / 60))} min.")
+        st.stop()
+    core.rate_record()
     history = [
         ChatTurn(
             role=m["role"],

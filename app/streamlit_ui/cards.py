@@ -60,7 +60,8 @@ def approval_card(review_id: int, key: str, show_request: bool = False) -> None:
                 st.text(r["final_response"])
             return
         if not core.can_review():
-            st.caption("A reviewer decides in the Review page.")
+            st.markdown(":material/hourglass_top: **Waiting for reviewer**")
+            st.caption("Nothing runs until a reviewer approves it in the Review page.")
             return
 
         mode = st.session_state.get(f"{key}_mode", "idle")
@@ -93,6 +94,9 @@ def approval_card(review_id: int, key: str, show_request: bool = False) -> None:
 
 
 def _decide(review_id: int, key: str, action: str, edited: str | None = None, reason: str | None = None) -> None:
+    if not core.can_review():  # re-checked at decision time, not only when the buttons were drawn
+        st.error("Reviewer access is required to decide.")
+        return
     try:
         core.get_container().reviews.decide(review_id, core.reviewer_name(), action, edited, reason)
     except ReviewError as exc:

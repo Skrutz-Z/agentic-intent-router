@@ -12,8 +12,8 @@ core.quiet_background()
 st.markdown('<p class="mb-kicker">Human in the loop</p>', unsafe_allow_html=True)
 st.title("Review queue")
 core.demo_note()
-if not core.can_review():
-    st.info("You can see the queue, but only reviewers listed by the app owner can decide.")
+if not core.reviewer_gate("review queue"):
+    st.stop()  # public visitors see neither the queue nor its metrics
 
 m = c.orchestrator.metrics()
 cols = st.columns(5)

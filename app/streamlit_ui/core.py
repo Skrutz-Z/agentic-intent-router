@@ -8,7 +8,9 @@ st.secrets, disk, logs, the audit log, exceptions or analytics. Usage stats are 
 from __future__ import annotations
 
 import hashlib
+import hmac
 import os
+import time
 from pathlib import Path
 from typing import Any
 
@@ -97,13 +99,97 @@ def viewer_email() -> str | None:
     return str(email) if email else None
 
 
+# ---------------------------------------------------------------- reviewer passcode (public app)
+# The app is public, so approving, rejecting and reading the queue / audit log need a passcode the owner sets
+# as REVIEWER_PASSCODE in Streamlit secrets. Compared in constant time; 5 wrong tries lock the session.
+# Fail closed: no passcode configured (or a weak one) means nobody can review from this deployment.
+REVIEWER_STATE = "reviewer_unlocked"
+REVIEWER_FAILS = "reviewer_failed_tries"
+MAX_PASSCODE_TRIES = 5
+MIN_PASSCODE_LEN = 12
+
+
+def reviewer_passcode() -> str | None:
+    """REVIEWER_PASSCODE from st.secrets (Community Cloud), else the environment (local runs). Never logged."""
+    value: Any = None
+    try:
+        value = st.secrets.get("REVIEWER_PASSCODE")
+    except Exception:  # no secrets file at all
+        value = None
+    value = value or os.environ.get("REVIEWER_PASSCODE")
+    return str(value) if value and len(str(value)) >= MIN_PASSCODE_LEN else None
+
+
 def can_review() -> bool:
-    """REVIEWER_EMAILS (app secret / env) limits who may approve. Unset = every allowed viewer (demo)."""
-    allowed = {e.strip().lower() for e in os.environ.get("REVIEWER_EMAILS", "").split(",") if e.strip()}
-    if not allowed:
+    return bool(st.session_state.get(REVIEWER_STATE)) and reviewer_passcode() is not None
+
+
+def reviewer_locked_out() -> bool:
+    return int(st.session_state.get(REVIEWER_FAILS, 0)) >= MAX_PASSCODE_TRIES
+
+
+def check_passcode(entered: str) -> bool:
+    """One attempt. Returns True and unlocks the session on a match; counts the failure otherwise."""
+    expected = reviewer_passcode()
+    if expected is None or reviewer_locked_out():
+        return False
+    ok = hmac.compare_digest(entered.encode("utf-8"), expected.encode("utf-8"))
+    if ok:
+        st.session_state[REVIEWER_STATE] = True
+        st.session_state[REVIEWER_FAILS] = 0
+    else:
+        st.session_state[REVIEWER_FAILS] = int(st.session_state.get(REVIEWER_FAILS, 0)) + 1
+    return ok
+
+
+def reviewer_gate(what: str) -> bool:
+    """Render the sign-in form unless this session is already a reviewer. Returns True when access is granted."""
+    if can_review():
+        if st.button("Lock reviewer access", icon=":material/lock:", key=f"lock_{what}"):
+            st.session_state[REVIEWER_STATE] = False
+            st.rerun()
         return True
-    email = viewer_email()
-    return bool(email and email.lower() in allowed)
+    if reviewer_passcode() is None:
+        st.info(f"The {what} is for reviewers only, and reviewer access isn't set up on this deployment.")
+        return False
+    if reviewer_locked_out():
+        st.error("Too many wrong passcodes. Reviewer access is locked for this session.")
+        return False
+    st.info(f"The {what} is for reviewers only. Anyone can chat; approvals wait here for a reviewer.")
+    with st.form(f"passcode_{what}", clear_on_submit=True, border=True):
+        entered = st.text_input("Reviewer passcode", type="password", key=f"passcode_input_{what}")
+        submitted = st.form_submit_button("Unlock", type="primary", icon=":material/lock_open:")
+    if submitted:
+        if check_passcode(entered or ""):
+            st.rerun()
+        left = MAX_PASSCODE_TRIES - int(st.session_state.get(REVIEWER_FAILS, 0))
+        if left > 0:
+            st.error(f"That passcode isn't right. {left} {'try' if left == 1 else 'tries'} left.")
+        else:
+            st.error("Too many wrong passcodes. Reviewer access is locked for this session.")
+    return False
+
+
+# ---------------------------------------------------------------- per-session rate limit
+RATE_STATE = "sent_at"
+
+
+def rate_limit() -> tuple[int, int]:
+    """(messages, window seconds). Defaults 20 per 10 minutes; RATE_LIMIT_MESSAGES / RATE_LIMIT_WINDOW_S override."""
+    return int(os.environ.get("RATE_LIMIT_MESSAGES", "20")), int(os.environ.get("RATE_LIMIT_WINDOW_S", "600"))
+
+
+def rate_check(now: float | None = None) -> int:
+    """0 if this session may send now, else seconds until the oldest message in the window expires."""
+    limit, window = rate_limit()
+    now = time.time() if now is None else now
+    sent = [t for t in st.session_state.get(RATE_STATE, []) if now - t < window]
+    st.session_state[RATE_STATE] = sent
+    return 0 if len(sent) < limit else max(1, int(window - (now - sent[0])) + 1)
+
+
+def rate_record(now: float | None = None) -> None:
+    st.session_state.setdefault(RATE_STATE, []).append(time.time() if now is None else now)
 
 
 def reviewer_name() -> str:

@@ -15,6 +15,8 @@ st.markdown('<p class="mb-kicker">Compliance</p>', unsafe_allow_html=True)
 st.title("Audit log")
 st.markdown("Every request, answer and reviewer decision is appended to a hash chain. Editing or deleting any row breaks the chain.")
 core.demo_note()
+if not core.reviewer_gate("audit log"):
+    st.stop()
 
 if st.button("Verify hash chain", type="primary", icon=":material/verified_user:"):
     res = c.audit.verify()
