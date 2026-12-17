@@ -78,7 +78,7 @@ class ChatOrchestrator:
     def _system_prompt(self, preds: list[IntentPrediction], facts: list[str], assumptions: list[str], approval: bool, redacted: bool) -> str:
         brand = self.cfg.branding
         parts = [
-            f"You are {brand.name}, a helpful assistant inside a company workspace. Answer in the user's language, "
+            f"You are {brand.product} by {brand.name}, a helpful assistant inside a company workspace. Answer in the user's language, "
             "concisely, using Markdown (code blocks, tables and LaTeX math where useful).",
             "Rules: answer in ONE reply without asking follow-up questions; if a detail is missing, use a sensible "
             "default and state it in one short line at the end, starting with 'Assumed:'. If the message contains several "

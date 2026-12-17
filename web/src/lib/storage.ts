@@ -57,8 +57,9 @@ export const DEFAULT_SETTINGS: Settings = {
   baseUrl: "",
   redactPii: true,
   showIntent: true,
-  theme: "system",
+  theme: "dark",
   maxTokens: 1024,
+  background: "animated",
 };
 
 export function loadSettings(): Settings {

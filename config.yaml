@@ -82,10 +82,13 @@ policies:
   placeholder_marker: "PLACEHOLDER – pending company policy"
 
 # ---------------------------------------------------------------- v2: BYOK chat
-branding:
-  name: Signalbox                 # the product name, in one place (env APP_NAME overrides)
+branding:                         # brand + product names, in one place (env APP_NAME / PRODUCT_NAME override)
+  name: Momentuum blue            # always exactly this, lowercase "blue"
+  product: Intent Router
   tagline: "Say it once. It routes the rest."
   description: "A bring-your-own-key AI assistant that works out what you mean before it answers."
+  logo_alt: "Momentuum blue, a Coforge Company"
+  footer: "© 2026 Momentuum blue - A Coforge Company. Internal demo."
 
 providers:
   enabled: [openai, anthropic, gemini, mistral, groq, openrouter, custom, ollama, mock]

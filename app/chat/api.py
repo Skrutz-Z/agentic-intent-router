@@ -9,6 +9,7 @@ import anyio
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
+from app.branding import logos
 from app.chat.models import ChatRequest, ModelsRequest, TestKeyRequest
 from app.chat.orchestrator import ChatOrchestrator, sse
 from app.providers import ErrorKind, LLMProvider, ProviderError, build_provider, enabled_specs
@@ -60,7 +61,7 @@ def register_chat_routes(app: FastAPI, get_c: Callable[[], Any], user: Callable[
             allow_private=p.allow_private_endpoints,
             ollama_base_url=get_c().settings.ollama_base_url,
             timeout_s=p.timeout_s,
-            app_name=conf.branding.name,
+            app_name=f"{conf.branding.name} {conf.branding.product}",  # ASCII-only: it becomes an HTTP header
         )
 
     # ---------------------------------------------------------------- public config for the UI
@@ -68,7 +69,7 @@ def register_chat_routes(app: FastAPI, get_c: Callable[[], Any], user: Callable[
     def public_config() -> dict[str, Any]:
         conf = cfg()
         return {
-            "branding": conf.branding.model_dump(),
+            "branding": conf.branding.public() | {"logo": {k: (f"/brand/{v}" if v else None) for k, v in logos().items()}},
             "providers": [s.public() for s in enabled_specs(conf.providers.enabled, conf.providers.enable_mock_provider)],
             "limits": {
                 "max_tokens_default": conf.chat.max_tokens_default,

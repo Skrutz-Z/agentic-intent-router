@@ -1,7 +1,9 @@
 import { ArrowLeftIcon, CheckIcon, KeyRoundIcon, Loader2Icon, PencilIcon, RefreshCwIcon, ShieldCheckIcon, ShieldXIcon, ThumbsDownIcon, ThumbsUpIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Logo } from "@/components/Logo";
+import { BrandContext } from "@/components/BrandContext";
+import { Logo, useNeedsNavyStrip } from "@/components/Logo";
+import { RibbonBackground } from "@/ribbons/RibbonBackground";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError, type ReviewItem, WORKSPACE_KEY_ID } from "@/lib/api";
-import { DEFAULT_BRAND } from "@/lib/brand";
+import { DEFAULT_BRAND, type Brand } from "@/lib/brand";
 import { keys, loadSettings } from "@/lib/storage";
 import { useTheme } from "@/lib/useTheme";
 import { cn } from "@/lib/utils";
@@ -33,15 +35,17 @@ function KeyGate({ onSaved }: { onSaved: () => void }) {
   const [k, setK] = useState("");
   return (
     <form
-      className="mx-auto mt-16 max-w-md space-y-4 rounded-xl border bg-card p-6"
+      className="mb-panel mx-auto mt-16 max-w-md space-y-4 p-6"
       onSubmit={(e) => {
         e.preventDefault();
         keys.set(WORKSPACE_KEY_ID, k.trim(), "session");
         onSaved();
       }}
     >
-      <KeyRoundIcon className="size-6 text-primary" />
-      <h1 className="text-xl font-extrabold">Reviewer access</h1>
+      <p className="mb-kicker flex items-center gap-2">
+        <KeyRoundIcon className="size-4" /> Review queue
+      </p>
+      <h1 className="mb-serif text-4xl">Reviewer access</h1>
       <p className="text-sm text-muted-foreground">Enter a reviewer key to see the approval queue. It is kept for this tab only.</p>
       <div className="space-y-1.5">
         <Label htmlFor="rk">Reviewer key</Label>
@@ -87,7 +91,7 @@ function ReviewCard({ item, intents, onChanged }: { item: ReviewItem; intents: s
   }
 
   return (
-    <article className="rounded-xl border bg-card p-4 shadow-sm animate-in fade-in-0 sm:p-5" aria-labelledby={`r-${item.id}`}>
+    <article className="mb-panel p-4 animate-in fade-in-0 sm:p-5" aria-labelledby={`r-${item.id}`}>
       <header className="flex flex-wrap items-center gap-2">
         <h2 id={`r-${item.id}`} className="font-bold">
           #{item.id}
@@ -108,7 +112,7 @@ function ReviewCard({ item, intents, onChanged }: { item: ReviewItem; intents: s
 
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
         <section>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Request (redacted)</h3>
+          <h3 className="mb-kicker">Request (redacted)</h3>
           <p className="mt-1 whitespace-pre-wrap break-words rounded-lg bg-muted p-3 text-sm">{p.redacted_input}</p>
           {p.guard && ((p.guard.pii_redacted?.length ?? 0) > 0 || (p.guard.injection_score ?? 0) > 0) && (
             <p className="mt-1 text-xs text-muted-foreground">
@@ -118,7 +122,7 @@ function ReviewCard({ item, intents, onChanged }: { item: ReviewItem; intents: s
           )}
         </section>
         <section>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{pending ? "Proposed" : "Outcome"}</h3>
+          <h3 className="mb-kicker">{pending ? "Proposed" : "Outcome"}</h3>
           {mode === "edit" ? (
             <>
               <label htmlFor={`e-${item.id}`} className="sr-only">
@@ -222,7 +226,7 @@ function ReviewCard({ item, intents, onChanged }: { item: ReviewItem; intents: s
 export default function ReviewPage() {
   const settings = loadSettings();
   useTheme(settings.theme);
-  const [brand, setBrand] = useState(DEFAULT_BRAND);
+  const [brand, setBrand] = useState<Brand>(DEFAULT_BRAND);
   const [authed, setAuthed] = useState(!!keys.get(WORKSPACE_KEY_ID));
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("pending");
   const [items, setItems] = useState<ReviewItem[] | null>(null);
@@ -237,8 +241,9 @@ export default function ReviewPage() {
   }, []);
 
   useEffect(() => {
-    document.title = `Review queue · ${brand.name}`;
-  }, [brand.name]);
+    document.title = `Review queue · ${brand.title}`;
+  }, [brand.title]);
+  const strip = useNeedsNavyStrip(brand);
 
   const load = useCallback(async () => {
     setError(null);
@@ -285,14 +290,16 @@ export default function ReviewPage() {
     : null;
 
   return (
+    <BrandContext.Provider value={brand}>
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-10 border-b bg-background/85 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
-          <a href="/" aria-label={`Back to ${brand.name}`} className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground">
+      <RibbonBackground state="chat" mode={settings.background} dimmed />
+      <header data-strip={strip} className="mb-bar sticky top-0 z-10">
+        <div className="mx-auto flex h-full max-w-6xl items-center gap-3 px-4">
+          <a href="/" aria-label={`Back to ${brand.product}`} className="rounded-full p-2 hover:bg-accent">
             <ArrowLeftIcon className="size-4" />
           </a>
-          <Logo name={brand.name} />
-          <span className="hidden text-sm font-semibold text-muted-foreground sm:inline">/ Review queue</span>
+          <Logo brand={brand} showProduct={false} onNavy={strip} />
+          <span className="hidden text-sm font-semibold opacity-90 sm:inline">{brand.product} / Review queue</span>
           {authed && (
             <Button variant="ghost" size="sm" className="ml-auto" onClick={() => load()}>
               <RefreshCwIcon /> <span className="hidden sm:inline">Refresh</span>
@@ -314,14 +321,14 @@ export default function ReviewPage() {
             <section aria-label="Metrics" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
               {stats
                 ? stats.map(([k, v]) => (
-                    <div key={k} className="rounded-xl border bg-card p-3">
-                      <p className="text-xs font-semibold text-muted-foreground">{k}</p>
+                    <div key={k} className="mb-panel p-3">
+                      <p className="mb-kicker text-[0.65rem]">{k}</p>
                       <p className="mt-1 text-xl font-extrabold tabular-nums">{v}</p>
                     </div>
                   ))
                 : [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[4.5rem] rounded-xl" />)}
-              <div className="col-span-2 flex flex-col justify-between gap-2 rounded-xl border bg-card p-3 sm:col-span-1">
-                <p className="text-xs font-semibold text-muted-foreground">Audit log</p>
+              <div className="mb-panel col-span-2 flex flex-col justify-between gap-2 p-3 sm:col-span-1">
+                <p className="mb-kicker text-[0.65rem]">Audit log</p>
                 {audit ? (
                   <p className={cn("flex items-center gap-1.5 text-sm font-bold", audit.ok ? "text-success" : "text-destructive")} role="status">
                     {audit.ok ? <ShieldCheckIcon className="size-4" /> : <ShieldXIcon className="size-4" />}
@@ -335,9 +342,9 @@ export default function ReviewPage() {
             </section>
             {audit && <p className="mt-2 text-xs text-muted-foreground">{audit.message}</p>}
 
-            <div role="tablist" aria-label="Filter reviews" className="mt-6 flex gap-1 overflow-x-auto rounded-lg border bg-card p-1 sm:w-fit">
+            <div role="tablist" aria-label="Filter reviews" className="mb-panel mt-6 flex gap-1 overflow-x-auto rounded-full p-1 sm:w-fit">
               {FILTERS.map((f) => (
-                <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)} className={cn("rounded-md px-3 py-1.5 text-sm font-semibold capitalize transition-colors", filter === f ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}>
+                <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)} className={cn("rounded-full px-3 py-1.5 text-sm font-semibold capitalize transition-colors", filter === f ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}>
                   {f}
                 </button>
               ))}
@@ -347,7 +354,7 @@ export default function ReviewPage() {
               {items === null ? (
                 [0, 1].map((i) => <Skeleton key={i} className="h-48 rounded-xl" />)
               ) : items.length === 0 ? (
-                <div className="rounded-xl border border-dashed p-10 text-center">
+                <div className="mb-panel border-dashed p-10 text-center">
                   <CheckIcon className="mx-auto size-6 text-success" />
                   <p className="mt-2 font-semibold">Nothing {filter === "all" ? "here" : filter} right now.</p>
                   <p className="text-sm text-muted-foreground">Actions, risky requests and suspected injections land here for a human decision.</p>
@@ -358,7 +365,9 @@ export default function ReviewPage() {
             </div>
           </>
         )}
+        <p className="mt-10 text-center text-xs text-muted-foreground">{brand.footer}</p>
       </main>
     </div>
+    </BrandContext.Provider>
   );
 }

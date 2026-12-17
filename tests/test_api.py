@@ -14,13 +14,13 @@ def test_spa_pages_served_from_build(offline: Container, tmp_path: Path, monkeyp
     import app.main as main
 
     (tmp_path / "assets").mkdir()
-    (tmp_path / "index.html").write_text("<!doctype html><title>Signalbox</title>", encoding="utf-8")
+    (tmp_path / "index.html").write_text("<!doctype html><title>Momentuum blue</title>", encoding="utf-8")
     (tmp_path / "assets" / "app.js").write_text("console.log(1)", encoding="utf-8")
     (tmp_path / "favicon.svg").write_text("<svg/>", encoding="utf-8")
     (tmp_path / "theme-init.js").write_text("//", encoding="utf-8")
     monkeypatch.setattr(main, "WEB_DIST", tmp_path)
     with TestClient(create_app(offline, start_health_thread=False)) as c:
-        assert "Signalbox" in c.get("/").text and "Signalbox" in c.get("/review").text
+        assert "Momentuum blue" in c.get("/").text and "Momentuum blue" in c.get("/review").text
         assert c.get("/assets/app.js").status_code == 200
         assert c.get("/favicon.svg").headers["content-type"].startswith("image/svg")
         assert c.get("/theme-init.js").status_code == 200

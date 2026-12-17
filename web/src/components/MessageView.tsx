@@ -5,7 +5,8 @@ import { cn, formatCost } from "@/lib/utils";
 import { ApprovalCard } from "./ApprovalCard";
 import { IntentChip } from "./IntentChip";
 import { CopyButton, Markdown } from "./Markdown";
-import { LogoMark } from "./Logo";
+import { useBrand } from "./BrandContext";
+import { BrandTile } from "./Logo";
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
 import { Tooltip } from "./ui/tooltip";
@@ -34,6 +35,7 @@ interface Props {
 export function MessageView({ message: m, isLast, showIntent, canDecide, busy, onRegenerate, onEditResend, onChip, onApprovalDecided }: Props) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(m.content);
+  const brand = useBrand();
 
   if (m.role === "user") {
     return (
@@ -63,7 +65,7 @@ export function MessageView({ message: m, isLast, showIntent, canDecide, busy, o
             </div>
           </form>
         ) : (
-          <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-secondary px-4 py-2.5 text-[0.95rem] leading-relaxed text-secondary-foreground">{m.content}</div>
+          <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-[18px] rounded-br-md bg-primary px-4 py-2.5 text-[0.98rem] leading-relaxed text-primary-foreground">{m.content}</div>
         )}
         {!editing && (
           <div className="flex gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
@@ -88,7 +90,7 @@ export function MessageView({ message: m, isLast, showIntent, canDecide, busy, o
   const thinking = m.streaming && !m.content && !m.meta;
   return (
     <div className="group flex gap-3 animate-in fade-in-0 slide-in-from-bottom-1">
-      <LogoMark className="mt-0.5 hidden size-7 sm:block" />
+      <BrandTile brand={brand} className="mt-0.5 hidden sm:flex" />
       <div className="min-w-0 flex-1">
         {showIntent && m.meta && <IntentChip meta={m.meta} />}
         {thinking && (

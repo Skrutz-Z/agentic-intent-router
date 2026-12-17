@@ -130,7 +130,7 @@ export function SettingsDialog({ open, onOpenChange, config, settings, onSave }:
 
         <div className="space-y-5">
           <fieldset className="space-y-4">
-            <legend className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Model provider</legend>
+            <legend className="mb-kicker mb-2">Model provider</legend>
             <div className="space-y-1.5">
               <Label htmlFor={ids.provider}>Provider</Label>
               <Select
@@ -261,7 +261,7 @@ export function SettingsDialog({ open, onOpenChange, config, settings, onSave }:
           </fieldset>
 
           <fieldset className="space-y-4">
-            <legend className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Access</legend>
+            <legend className="mb-kicker mb-2">Access</legend>
             <SecretField id={ids.ws} label="Workspace access key" value={workspaceKey} onChange={setWorkspaceKey} placeholder="Given to you by your administrator" hint="Lets you use this workspace. Reviewer keys can also approve actions inline." />
             <div className="flex items-start justify-between gap-4 rounded-lg border p-3">
               <div className="space-y-1">
@@ -279,7 +279,7 @@ export function SettingsDialog({ open, onOpenChange, config, settings, onSave }:
           </fieldset>
 
           <fieldset className="space-y-4">
-            <legend className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Privacy and display</legend>
+            <legend className="mb-kicker mb-2">Privacy and display</legend>
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <Label htmlFor={ids.pii}>Redact personal data before sending</Label>
@@ -304,7 +304,7 @@ export function SettingsDialog({ open, onOpenChange, config, settings, onSave }:
                 <span className="text-sm font-semibold" id="theme-label">
                   Theme
                 </span>
-                <div role="radiogroup" aria-labelledby="theme-label" className="grid grid-cols-3 gap-1 rounded-lg border p-1">
+                <div role="radiogroup" aria-labelledby="theme-label" className="grid grid-cols-3 gap-1 rounded-full border p-1">
                   {(
                     [
                       ["light", SunIcon, "Light"],
@@ -312,12 +312,31 @@ export function SettingsDialog({ open, onOpenChange, config, settings, onSave }:
                       ["system", MonitorIcon, "System"],
                     ] as const
                   ).map(([v, Icon, label]) => (
-                    <button key={v} type="button" role="radio" aria-checked={s.theme === v} onClick={() => setS((x) => ({ ...x, theme: v }))} className={cn("flex items-center justify-center gap-1 rounded-md py-1.5 text-xs font-semibold transition-colors", s.theme === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}>
+                    <button key={v} type="button" role="radio" aria-checked={s.theme === v} onClick={() => setS((x) => ({ ...x, theme: v }))} className={cn("flex items-center justify-center gap-1 rounded-full py-1.5 text-xs font-semibold transition-colors", s.theme === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}>
                       <Icon className="size-3.5" /> {label}
                     </button>
                   ))}
                 </div>
               </div>
+            </div>
+            <div className="space-y-1.5">
+              <span className="text-sm font-semibold" id="bg-label">
+                Background
+              </span>
+              <div role="radiogroup" aria-labelledby="bg-label" className="grid grid-cols-3 gap-1 rounded-full border p-1">
+                {(
+                  [
+                    ["animated", "Animated"],
+                    ["subtle", "Subtle"],
+                    ["off", "Off"],
+                  ] as const
+                ).map(([v, label]) => (
+                  <button key={v} type="button" role="radio" aria-checked={s.background === v} onClick={() => setS((x) => ({ ...x, background: v }))} className={cn("rounded-full py-1.5 text-xs font-semibold transition-colors", s.background === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">The ribbon scene. "Subtle" uses less GPU; it always shows a still frame if your system asks for reduced motion.</p>
             </div>
           </fieldset>
         </div>

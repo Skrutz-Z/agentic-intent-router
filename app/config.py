@@ -69,7 +69,7 @@ class PIICfg(BaseModel):
 
 class EmbeddingsCfg(BaseModel):
     model: str = "sentence-transformers/all-MiniLM-L6-v2"
-    backend: Literal["auto", "sentence-transformers", "hashing"] = "auto"
+    backend: Literal["auto", "sentence-transformers", "fastembed", "hashing"] = "auto"
     cache_dir: str = ".cache/hf"
 
 
@@ -129,11 +129,21 @@ class PoliciesCfg(BaseModel):
 
 
 class BrandingCfg(BaseModel):
-    """The product name and copy live here (one place). Override the name with APP_NAME."""
+    """Brand and product names live here (one place). Env APP_NAME / PRODUCT_NAME override them."""
 
-    name: str = "Signalbox"
+    name: str = "Momentuum blue"  # always written exactly like this (lowercase "blue")
+    product: str = "Intent Router"
     tagline: str = "Say it once. It routes the rest."
     description: str = "A bring-your-own-key AI assistant that works out what you mean before it answers."
+    logo_alt: str = "Momentuum blue, a Coforge Company"
+    footer: str = "© 2026 Momentuum blue - A Coforge Company. Internal demo."
+
+    @property
+    def title(self) -> str:
+        return f"{self.name} · {self.product}"
+
+    def public(self) -> dict[str, str]:
+        return self.model_dump() | {"title": self.title}
 
 
 class ProvidersCfg(BaseModel):
@@ -228,6 +238,10 @@ def load_settings(config_path: str | Path | None = None, env_file: str | Path | 
         config.chat.trust_proxy_headers = str(env("TRUST_PROXY_HEADERS")).lower() in truthy
     if env("MAX_TOKENS_CAP"):
         config.chat.max_tokens_cap = max(16, int(str(env("MAX_TOKENS_CAP"))))
+    if env("EMBEDDINGS_BACKEND"):
+        config.embeddings.backend = str(env("EMBEDDINGS_BACKEND"))  # type: ignore[assignment]
+    if env("PRODUCT_NAME"):
+        config.branding.product = str(env("PRODUCT_NAME"))[:60]
     if env("DB_PATH"):
         config.app.db_path = str(env("DB_PATH"))
     return Settings(

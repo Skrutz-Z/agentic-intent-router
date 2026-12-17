@@ -1,67 +1,89 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/anek-latin";
+@import "@fontsource/instrument-serif/400.css";
 @import "katex/dist/katex.min.css";
+@import "./tokens.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Signalbox identity: warm paper + deep signal-teal + lamp amber. Colors meet WCAG 2.2 AA
-   (4.5:1 for text, 3:1 for UI boundaries) in both themes. */
+/* Momentuum blue. Every value derives from design/tokens.json (see tokens.css).
+   Dark is the primary theme; light uses the same tokens on white / soft surfaces.
+   Text colors meet WCAG 2.2 AA (4.5:1) and UI boundaries 3:1 in both themes. */
 :root {
-  --background: #f7f5f0;
-  --foreground: #14201f;
-  --card: #fffdf9;
-  --card-foreground: #14201f;
-  --popover: #fffdf9;
-  --popover-foreground: #14201f;
-  --primary: #0d5c57;
-  --primary-foreground: #f7fbfa;
-  --secondary: #ebe7de;
-  --secondary-foreground: #1d2a29;
-  --muted: #efece5;
-  --muted-foreground: #56615f;
-  --accent: #e4efe9;
-  --accent-foreground: #0b3f3b;
-  --signal: #b86a00; /* amber, text-safe on light */
-  --signal-soft: #fbecd2;
+  --background: #ffffff;
+  --foreground: var(--mb-navy-900);
+  --card: #ffffff;
+  --card-foreground: var(--mb-navy-900);
+  --popover: #ffffff;
+  --popover-foreground: var(--mb-navy-900);
+  --primary: var(--mb-ui);
+  --primary-hover: var(--mb-ui-hover);
+  --primary-foreground: #ffffff;
+  --secondary: var(--mb-soft);
+  --secondary-foreground: var(--mb-navy-900);
+  --muted: #eef3f8;
+  --muted-foreground: #3b4f66;
+  --accent: #e4edf6;
+  --accent-foreground: var(--mb-navy-800);
+  --kicker: #1f5f99;               /* blue-l darkened for 4.5:1 on white */
+  --signal: #a8470f;               /* orange, darkened for text on white */
+  --signal-soft: #fde9de;
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --success: #1f7a4d;
-  --border: #ddd8cc;
-  --input: #8b9391;
-  --ring: #0d5c57;
-  --sidebar: #efebe2;
+  --success: #17734a;
+  --border: rgba(7, 22, 41, 0.14);
+  --input: #7f93ab;
+  --ring: var(--mb-focus);
+  --focus-halo: var(--mb-navy-900); /* yellow alone is too faint on white; a navy halo keeps 3:1 */
+  --sidebar: #f3f7fb;
+  --panel: #ffffff;
+  --panel-border: rgba(7, 22, 41, 0.14);
+  --bar-from: rgba(255, 255, 255, 0.96);
+  --bar-to: rgba(255, 255, 255, 0);
+  --scrim: rgba(255, 255, 255, 0.86);
+  --scrim-idle: rgba(255, 255, 255, 0.62); /* light theme: the deep-water scene becomes a pale wash */
   --radius: 0.75rem;
 }
 
 .dark {
-  --background: #0e1514;
-  --foreground: #e8eeec;
-  --card: #141d1c;
-  --card-foreground: #e8eeec;
-  --popover: #172221;
-  --popover-foreground: #e8eeec;
-  --primary: #4fc2b4;
-  --primary-foreground: #04201d;
-  --secondary: #1d2928;
-  --secondary-foreground: #e8eeec;
-  --muted: #18221f;
-  --muted-foreground: #9fb0ad;
-  --accent: #1b302d;
-  --accent-foreground: #c9efe8;
-  --signal: #f5b453;
-  --signal-soft: #3a2a10;
-  --destructive: #f2786b;
-  --destructive-foreground: #1f0503;
-  --success: #5fd39a;
-  --border: #26332f;
-  --input: #5d6e6a;
-  --ring: #4fc2b4;
-  --sidebar: #111a19;
+  --background: var(--mb-navy-900);
+  --foreground: var(--mb-text);
+  --card: var(--mb-navy-800);
+  --card-foreground: var(--mb-text);
+  --popover: var(--mb-navy-800);
+  --popover-foreground: var(--mb-text);
+  --primary: var(--mb-ui);
+  --primary-hover: var(--mb-ui-hover);
+  --primary-foreground: #ffffff;
+  --secondary: var(--mb-navy-600);
+  --secondary-foreground: var(--mb-text);
+  --muted: var(--mb-navy-700);
+  --muted-foreground: var(--mb-soft);
+  --accent: var(--mb-navy-600);
+  --accent-foreground: var(--mb-text);
+  --kicker: var(--mb-blue-l);
+  --signal: var(--mb-orange-l);
+  --signal-soft: rgba(237, 113, 52, 0.16);
+  --destructive: #ff8f80;
+  --destructive-foreground: var(--mb-navy-900);
+  --success: #6fdcae;
+  --border: var(--mb-panel-border);
+  --input: rgba(211, 222, 235, 0.42);
+  --ring: var(--mb-focus);
+  --focus-halo: transparent;
+  --sidebar: rgba(8, 35, 64, 0.92);
+  --panel: var(--mb-panel-bg);
+  --panel-border: var(--mb-panel-border);
+  --bar-from: rgba(7, 22, 41, 0.95);
+  --bar-to: rgba(7, 22, 41, 0);
+  --scrim: rgba(7, 22, 41, 0.75);
+  --scrim-idle: rgba(7, 22, 41, 0.18);
 }
 
 @theme inline {
-  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "DejaVu Sans Mono", monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -78,6 +100,14 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-signal: var(--signal);
+  --color-kicker: var(--kicker);
+  --color-panel: var(--panel);
+  --color-panel-border: var(--panel-border);
+  --color-primary-hover: var(--primary-hover);
+  --color-mb-orange: var(--mb-orange);
+  --color-mb-purple: var(--mb-purple);
+  --color-mb-sky: var(--mb-sky);
+  --color-mb-navy: var(--mb-navy-900);
   --color-signal-soft: var(--signal-soft);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -103,10 +133,11 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-feature-settings: "ss01", "cv11";
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-ring;
+    outline: var(--mb-focus-ring) solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 calc(var(--mb-focus-ring) + 3px) var(--focus-halo);
   }
   ::selection {
     background: color-mix(in oklab, var(--primary) 25%, transparent);
@@ -187,4 +218,53 @@
 }
 @keyframes caret-blink {
   to { visibility: hidden; }
+}
+
+/* ---------- Momentuum blue components (from the reference .panel / .button / .kicker) ---------- */
+@layer components {
+  .mb-panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--mb-panel-radius);
+  }
+  .dark .mb-panel {
+    backdrop-filter: blur(14px);
+  }
+  .mb-kicker {
+    color: var(--kicker);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .mb-rule {
+    display: block;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--mb-accent-gradient);
+  }
+  .mb-bar {
+    height: var(--mb-bar-h-mobile);
+    background: linear-gradient(180deg, var(--bar-from) 0%, var(--bar-from) 55%, var(--bar-to) 100%);
+  }
+  @media (min-width: 768px) {
+    .mb-bar { height: var(--mb-bar-h); }
+  }
+  .mb-bar[data-strip="true"] {
+    --bar-from: var(--mb-navy-900);
+    --bar-to: var(--mb-navy-900);
+    color: #fff;
+  }
+  .mb-serif {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+}
+
+.mb-static-bg {
+  background:
+    radial-gradient(60% 50% at 70% 20%, rgba(59, 145, 206, 0.35), transparent 70%),
+    radial-gradient(50% 45% at 20% 80%, rgba(167, 106, 208, 0.22), transparent 70%),
+    linear-gradient(180deg, #0d3157 0%, var(--mb-navy-800) 45%, #030b16 100%);
 }

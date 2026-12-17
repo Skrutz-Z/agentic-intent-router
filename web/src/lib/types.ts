@@ -84,6 +84,7 @@ export interface Settings {
   showIntent: boolean;
   theme: "light" | "dark" | "system";
   maxTokens: number;
+  background: "animated" | "subtle" | "off";
 }
 
 export interface ProviderSpec {
@@ -98,7 +99,7 @@ export interface ProviderSpec {
 }
 
 export interface PublicConfig {
-  branding: { name: string; tagline: string; description: string };
+  branding: import("./brand").Brand;
   providers: ProviderSpec[];
   limits: { max_tokens_default: number; max_tokens_cap: number; max_input_chars: number };
   pii: { default_on: boolean; entities: string[] };

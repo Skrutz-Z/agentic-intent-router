@@ -97,7 +97,7 @@ def chat(client: TestClient, text: str, key: str | None = None, **kw: Any) -> li
 # ---------------------------------------------------------------- public config
 def test_public_config_has_brand_and_providers(client: TestClient) -> None:
     cfg = client.get("/api/config").json()
-    assert cfg["branding"]["name"] == "Signalbox"
+    assert cfg["branding"]["name"] == "Momentuum blue" and cfg["branding"]["title"] == "Momentuum blue · Intent Router"
     ids = [p["id"] for p in cfg["providers"]]
     assert {"openai", "anthropic", "gemini", "mistral", "groq", "openrouter", "custom", "ollama", "mock"} <= set(ids)
     assert cfg["limits"]["max_tokens_cap"] >= cfg["limits"]["max_tokens_default"]
@@ -116,7 +116,7 @@ def test_plain_answer_streams_with_meta_usage_done(client: TestClient) -> None:
     assert meta["intents"][0]["name"] == "summarize_text" and 0 < meta["confidence"] <= 1
     assert streamed(evs)
     system = RecordingProvider.sent[0][0]
-    assert system.role == "system" and "INTENT: summarize_text" in system.content and "Signalbox" in system.content
+    assert system.role == "system" and "INTENT: summarize_text" in system.content and "Momentuum blue" in system.content
 
 
 def test_side_effect_creates_inline_approval_mirrored_in_review(client: TestClient) -> None:

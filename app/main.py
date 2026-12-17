@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
+from app.branding import BRAND_FILES, brand_path
 from app.chat.api import KEY_HEADER, register_chat_routes
 from app.config import load_settings
 from app.container import Container, build_container
@@ -23,7 +24,7 @@ from app.providers.secrets import install_log_scrubber
 from app.security import BodySizeLimitMiddleware, Principal, RateLimiter, SecurityHeadersMiddleware, authenticate, client_key
 
 log = logging.getLogger("intent_router")
-WEB_DIST = Path(__file__).parent / "web_dist"  # built by `npm run build` in web/ (or the Dockerfile)
+WEB_DIST = Path(__file__).parent / "web_dist"
 ALLOWED_ORIGINS = ["http://localhost:8000", "http://127.0.0.1:8000", "http://localhost:5173", "http://127.0.0.1:5173"]
 
 
@@ -111,6 +112,13 @@ def create_app(container: Container | None = None, start_health_thread: bool = T
     def theme_init() -> Response:
         f = WEB_DIST / "theme-init.js"
         return FileResponse(f, media_type="text/javascript") if f.exists() else Response(status_code=404)
+
+    @app.get("/brand/{name}", include_in_schema=False)
+    def brand_file(name: str) -> Response:
+        f = brand_path(name)  # fixed allow-list: no path traversal
+        if f is None:
+            return Response(status_code=404)
+        return FileResponse(f, media_type=BRAND_FILES[name], headers={"Cache-Control": "public, max-age=86400"})
 
     @app.get("/api/me", tags=["system"])
     def me(p: Annotated[Principal, Depends(user)]) -> dict[str, str]:

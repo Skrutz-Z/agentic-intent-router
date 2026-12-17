@@ -2,12 +2,11 @@ import { ClipboardListIcon, MoreHorizontalIcon, PanelLeftCloseIcon, PencilIcon, 
 import { useMemo, useState } from "react";
 import type { Conversation } from "@/lib/types";
 import { cn, relativeDay } from "@/lib/utils";
-import { Logo } from "./Logo";
+import { useBrand } from "./BrandContext";
 import { Button } from "./ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 
 interface Props {
-  brandName: string;
   chats: Conversation[];
   activeId: string | null;
   open: boolean;
@@ -22,7 +21,8 @@ interface Props {
 
 const ORDER = ["Today", "Yesterday", "Previous 7 days", "Previous 30 days", "Older"];
 
-export function Sidebar({ brandName, chats, activeId, open, isReviewer, onClose, onNew, onSelect, onRename, onDelete, onSettings }: Props) {
+export function Sidebar({ chats, activeId, open, isReviewer, onClose, onNew, onSelect, onRename, onDelete, onSettings }: Props) {
+  const brand = useBrand();
   const [q, setQ] = useState("");
   const [renaming, setRenaming] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -46,12 +46,12 @@ export function Sidebar({ brandName, chats, activeId, open, isReviewer, onClose,
       <aside
         aria-label="Chat history"
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-[17.5rem] flex-col border-r bg-sidebar transition-transform duration-200 md:static md:z-auto",
+          "fixed inset-y-0 left-0 z-40 flex w-[17.5rem] flex-col border-r bg-sidebar backdrop-blur-xl transition-transform duration-200 md:static md:z-auto md:m-3 md:mr-0 md:rounded-[18px] md:border",
           open ? "translate-x-0" : "-translate-x-full md:hidden",
         )}
       >
         <div className="flex h-14 items-center justify-between px-3">
-          <Logo name={brandName} />
+          <span className="mb-kicker">Chats</span>
           <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close sidebar">
             <PanelLeftCloseIcon />
           </Button>
@@ -159,6 +159,7 @@ export function Sidebar({ brandName, chats, activeId, open, isReviewer, onClose,
           <button type="button" onClick={onSettings} className="flex h-9 w-full items-center gap-2 rounded-lg px-2 text-sm font-semibold hover:bg-accent">
             <SettingsIcon className="size-4" /> Settings
           </button>
+          <p className="px-2 pt-1 text-[0.7rem] leading-snug text-muted-foreground">{brand.footer}</p>
         </div>
       </aside>
     </>

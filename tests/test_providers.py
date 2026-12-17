@@ -83,10 +83,10 @@ def test_openrouter_pricing_is_per_million_and_title_header() -> None:
             },
         )
 
-    p = make(OpenAICompatProvider, h, "https://or.example.test/api/v1", provider_id="openrouter", app_name="Signalbox")
+    p = make(OpenAICompatProvider, h, "https://or.example.test/api/v1", provider_id="openrouter", app_name="Momentuum blue")
     m = p.list_models()[0]
     assert (m.input_price, m.output_price) == (1.0, 2.0)
-    assert m.context_length == 8000 and seen["x-title"] == "Signalbox"
+    assert m.context_length == 8000 and seen["x-title"] == "Momentuum blue"
 
 
 def test_openai_chat_body_and_usage() -> None:

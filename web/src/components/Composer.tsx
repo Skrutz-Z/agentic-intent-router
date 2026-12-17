@@ -19,16 +19,21 @@ interface Props {
   onOpenSettings: () => void;
   onSend: (text: string) => void;
   onStop: () => void;
+  onTypingChange?: (typing: boolean) => void;
 }
 
 export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
-  { streaming, disabled, disabledReason, redactPii, maxChars, modelLabel, onTogglePii, onOpenSettings, onSend, onStop },
+  { streaming, disabled, disabledReason, redactPii, maxChars, modelLabel, onTogglePii, onOpenSettings, onSend, onStop, onTypingChange },
   ref,
 ) {
   const [text, setText] = useState("");
   const ta = useRef<HTMLTextAreaElement>(null);
 
   useImperativeHandle(ref, () => ({ focus: () => ta.current?.focus(), setText: (t) => setText(t) }), []);
+
+  useEffect(() => {
+    onTypingChange?.(text.trim().length > 0);
+  }, [text, onTypingChange]);
 
   useEffect(() => {
     const el = ta.current;
@@ -53,7 +58,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
           e.preventDefault();
           submit();
         }}
-        className="rounded-2xl border border-input/50 bg-card shadow-[0_6px_24px_-12px_rgb(0_0_0/0.25)] transition-shadow focus-within:border-ring focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--ring)_20%,transparent)]"
+        className="mb-panel border-input/50 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.45)] transition-shadow focus-within:border-ring focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--ring)_20%,transparent)]"
       >
         <label htmlFor="composer" className="sr-only">
           Message

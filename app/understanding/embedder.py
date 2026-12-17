@@ -63,13 +63,37 @@ class SentenceTransformerEmbedder:
         return np.asarray(vecs, dtype=np.float32)
 
 
+class FastEmbedEmbedder:
+    """Same all-MiniLM-L6-v2 model via ONNX Runtime (fastembed): no torch, much smaller install.
+    Used for the Streamlit Community Cloud build."""
+
+    def __init__(self, model_name: str, cache_dir: str) -> None:  # pragma: no cover - needs fastembed + model download
+        from fastembed import TextEmbedding
+
+        cache = cache_dir if cache_dir.startswith(("/", "\\")) or ":" in cache_dir else str(ROOT / cache_dir)
+        self._model = TextEmbedding(model_name=model_name, cache_dir=cache)
+        self.name = f"{model_name} (fastembed)"
+
+    def encode(self, texts: list[str]) -> np.ndarray:  # pragma: no cover
+        vecs = np.asarray(list(self._model.embed(texts, batch_size=64)), dtype=np.float32)
+        norms = np.linalg.norm(vecs, axis=1, keepdims=True)
+        norms[norms == 0] = 1.0
+        return vecs / norms
+
+
 def build_embedder(cfg: EmbeddingsCfg) -> Embedder:
     if cfg.backend == "hashing":
         return HashingEmbedder()
+    if cfg.backend == "fastembed":
+        return FastEmbedEmbedder(cfg.model, cfg.cache_dir)
     try:
         return SentenceTransformerEmbedder(cfg.model, cfg.cache_dir)
     except Exception as exc:
         if cfg.backend == "sentence-transformers":
             raise
+        try:  # the Streamlit build ships fastembed instead of torch
+            return FastEmbedEmbedder(cfg.model, cfg.cache_dir)
+        except Exception as fe_exc:  # pragma: no cover
+            log.info("fastembed unavailable too (%s)", type(fe_exc).__name__)
         log.warning("sentence-transformers unavailable (%s); using hashing embedder", exc)
         return HashingEmbedder()
