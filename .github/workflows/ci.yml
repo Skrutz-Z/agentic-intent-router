@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: |
+          ruff check src tests
+          ruff format --check src tests
+      - name: Test
+        run: pytest -q
+      - name: Evaluate (fails if end-to-end accuracy drops below 90%)
+        run: python -m intent_router eval --out /tmp/eval > /dev/null && python -c "import json,sys; a=json.load(open('/tmp/eval/eval.json'))['end_to_end_accuracy']; print(f'end-to-end accuracy {a:.1%}'); sys.exit(a < 0.90)"
