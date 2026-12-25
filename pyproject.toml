@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-intent-router"
+version = "0.1.0"
+description = "Open-source agentic intent router with minimal follow-ups, policy checks, human-in-the-loop approval and a tamper-evident audit log."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Shubh (Skrutz-Z)" }]
+requires-python = ">=3.10"
+dependencies = ["scikit-learn>=1.3", "numpy>=1.24", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+api = ["fastapi>=0.110", "uvicorn>=0.29"]
+dev = ["pytest>=7", "ruff>=0.4", "fastapi>=0.110", "httpx>=0.27"]
+
+[project.scripts]
+intent-router = "intent_router.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+intent_router = ["configs/*.yaml", "data/*.jsonl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

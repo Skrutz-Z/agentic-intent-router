@@ -1,0 +1,110 @@
+{
+  "cases": 114,
+  "end_to_end_accuracy": 0.956140350877193,
+  "outcome_accuracy": 0.9736842105263158,
+  "intent_accuracy": 0.9690721649484536,
+  "slot_accuracy": 0.9856115107913669,
+  "slots_checked": 139,
+  "by_outcome": {
+    "blocked": {
+      "cases": 8,
+      "accuracy": 1.0
+    },
+    "cancelled": {
+      "cases": 1,
+      "accuracy": 1.0
+    },
+    "completed": {
+      "cases": 70,
+      "accuracy": 0.9857142857142858
+    },
+    "denied": {
+      "cases": 6,
+      "accuracy": 1.0
+    },
+    "handoff": {
+      "cases": 4,
+      "accuracy": 1.0
+    },
+    "out_of_scope": {
+      "cases": 8,
+      "accuracy": 0.75
+    },
+    "pending_approval": {
+      "cases": 17,
+      "accuracy": 1.0
+    }
+  },
+  "questions_per_request": 0.22580645161290322,
+  "form_questions_per_request": 1.4408602150537635,
+  "zero_question_share": 0.7741935483870968,
+  "median_latency_ms": 2.821897999979228,
+  "cv_intent_accuracy": 0.8211382113821138,
+  "failures": [
+    {
+      "id": "c003",
+      "text": "globalprotect keeps rejecting my credentials, need a reset",
+      "expected": "completed",
+      "got": "completed",
+      "intent": "report_incident",
+      "expected_intent": "reset_password",
+      "slots": {
+        "system": "VPN",
+        "description": "globalprotect keeps rejecting my credentials, need a reset",
+        "severity": "medium"
+      },
+      "expected_slots": {
+        "system": "VPN"
+      }
+    },
+    {
+      "id": "c042",
+      "text": "nobody can access the website right now",
+      "expected": "completed",
+      "got": "clarify_intent",
+      "intent": null,
+      "expected_intent": "report_incident",
+      "slots": {},
+      "expected_slots": {
+        "system": "website",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "c099",
+      "text": "set an alarm for 7am",
+      "expected": "out_of_scope",
+      "got": "needs_info",
+      "intent": "expense_refund",
+      "expected_intent": null,
+      "slots": {},
+      "expected_slots": null
+    },
+    {
+      "id": "c100",
+      "text": "book a table for dinner tonight",
+      "expected": "out_of_scope",
+      "got": "clarify_intent",
+      "intent": null,
+      "expected_intent": null,
+      "slots": {},
+      "expected_slots": null
+    },
+    {
+      "id": "c110",
+      "text": "jira isn't letting me log in",
+      "expected": "completed",
+      "got": "completed",
+      "intent": "report_incident",
+      "expected_intent": "reset_password",
+      "slots": {
+        "system": "Jira",
+        "description": "jira isn't letting me log in",
+        "severity": "medium"
+      },
+      "expected_slots": {
+        "system": "Jira"
+      }
+    }
+  ]
+}

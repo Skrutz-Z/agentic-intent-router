@@ -1,0 +1,63 @@
+# Policy rules. Effects: allow < require_approval < deny (the strictest match wins).
+# Operators: gt gte lt lte eq neq in not_in present absent neq_requester.
+
+rules:
+  - id: password-owner-only
+    intent: reset_password
+    when:
+      - {slot: target_user, op: neq_requester}
+    effect: deny
+    reason: Passwords can only be reset by the account owner. Ask them to contact the service desk.
+
+  - id: software-restricted
+    intent: request_software
+    when:
+      - {slot: software, op: in, value: [BitTorrent, TeamViewer]}
+    effect: deny
+    reason: This application is on the security team's restricted list.
+
+  - id: software-paid-licence
+    intent: request_software
+    when:
+      - {slot: software, op: in, value: [Adobe Photoshop, Figma, Tableau, IntelliJ IDEA]}
+    effect: require_approval
+    approver_role: manager
+    reason: Paid licences need manager approval.
+
+  - id: boardroom-approval
+    intent: book_room
+    when:
+      - {slot: room, op: eq, value: Boardroom}
+    effect: require_approval
+    approver_role: executive_assistant
+    reason: The boardroom is booked through the executive assistant.
+
+  - id: expense-over-limit
+    intent: expense_refund
+    when:
+      - {slot: amount, op: gt, value: 5000}
+    effect: deny
+    reason: Claims over $5,000 must go through the finance capital-expense form.
+
+  - id: expense-needs-approval
+    intent: expense_refund
+    when:
+      - {slot: amount, op: gt, value: 500}
+    effect: require_approval
+    approver_role: finance_team
+    reason: Claims over $500 need finance approval.
+
+  - id: access-max-duration
+    intent: access_request
+    when:
+      - {slot: duration_days, op: gt, value: 90}
+    effect: deny
+    reason: Access is granted for at most 90 days at a time. Request again for a shorter period.
+
+  - id: access-sensitive-data
+    intent: access_request
+    when:
+      - {slot: system, op: in, value: [production database, customer data warehouse, billing system, admin console]}
+    effect: require_approval
+    approver_role: data_owner
+    reason: Sensitive systems need approval from the data owner.
